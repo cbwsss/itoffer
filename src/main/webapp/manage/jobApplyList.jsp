@@ -1,0 +1,176 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%
+String basePath = request.getScheme() + "://" + request.getServerName() + ":"
+        + request.getServerPort() + request.getContextPath() + "/";
+%>
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>职位申请查询列表</title>
+<base href="<%=basePath%>"/>
+<link href="css/manageadmin.css" rel="stylesheet" type="text/css" />
+<script src="js/Calendar6.js" type="text/javascript"></script>
+<script type="text/javascript" src="js/jquery-2.1.3.min.js"></script>
+<script type="text/javascript">
+var currentPageNo = 1;
+
+$(function() {
+    loadCompanyData();
+    query(1);
+});
+
+function loadCompanyData() {
+    $.getJSON("JobApplyServlet", {"type": "companyNameList"}, function(list) {
+        for (var i = 0; i < list.length; i++) {
+            $("#companyId").append(new Option(list[i].companyName, list[i].companyId));
+        }
+    });
+}
+
+function queryJob(companyElem) {
+    var companyId = companyElem.value;
+    var jobSelect = document.getElementById("jobId");
+    jobSelect.options.length = 1;
+    $.getJSON("JobApplyServlet", {"type": "jobNameList", "companyId": companyId}, function(json) {
+        for (var i = 0; i < json.length; i++) {
+            jobSelect.options.add(new Option(json[i].jobName, json[i].jobId));
+        }
+    });
+}
+
+function query(pageNo) {
+    currentPageNo = pageNo || 1;
+    $.getJSON("JobApplyServlet", {
+        "type": "query",
+        "companyId": $("#companyId").val(),
+        "jobId": $("#jobId").val(),
+        "startDate": $("#startDate").val(),
+        "endDate": $("#endDate").val(),
+        "pageNo": currentPageNo
+    }, function(pageBean) {
+        renderTable(pageBean.pageData || []);
+        renderPagination(pageBean);
+    });
+}
+
+function renderTable(list) {
+    var html = "";
+    if (list.length == 0) {
+        html = "<tr height='50px'><td colspan='5'>没有匹配查询的数据</td></tr>";
+    }
+    for (var i = 0; i < list.length; i++) {
+        html += "<tr height='50px'>";
+        html += "<td>" + htmlEscape(list[i].applicant.resume.realName) + "</td>";
+        html += "<td>" + htmlEscape(list[i].job.jobName) + "</td>";
+        html += "<td>" + getApplyStateName(list[i].applyState) + "</td>";
+        html += "<td>" + formatDate(list[i].applyDate) + "</td>";
+        html += "<td><a href='#' class='tablelink'>申请审核</a> &nbsp;&nbsp;"
+                + "<a href='#' class='tablelink'>面试通知</a></td>";
+        html += "</tr>";
+    }
+    $("#viewData").html(html);
+}
+
+function renderPagination(pageBean) {
+    var totalPages = pageBean.totalPages || 0;
+    var pageNo = pageBean.pageNo || 1;
+    var html = "<div class='message'>共 <i class='blue'>" + totalPages + "</i> 页，"
+            + "当前显示第&nbsp;<i class='blue'>" + pageNo + "&nbsp;</i>页，"
+            + "共 <i class='blue'>" + (pageBean.recordCount || 0) + "</i> 条</div>";
+    html += "<ul class='paginList'>";
+    html += "<li class='paginItem'><a href='javascript:query(1)'>首页</a></li>";
+    if (pageBean.hasPreviousPage) {
+        html += "<li class='paginItem'><a href='javascript:query(" + (pageNo - 1)
+                + ")'>上一页<span class='pagepre'></span></a></li>";
+    }
+    if (pageBean.hasNextPage) {
+        html += "<li class='paginItem'><a href='javascript:query(" + (pageNo + 1)
+                + ")'>下一页<span class='pagenxt'></span></a></li>";
+    }
+    html += "<li class='paginItem'><a href='javascript:query(" + (totalPages == 0 ? 1 : totalPages)
+            + ")'>尾页</a></li>";
+    html += "</ul>";
+    $("#pagination").html(html);
+}
+
+function getApplyStateName(state) {
+    if (state == 1) {
+        return "申请";
+    }
+    if (state == 2) {
+        return "审核";
+    }
+    if (state == 3) {
+        return "通知";
+    }
+    return "未知";
+}
+
+function formatDate(value) {
+    if (!value) {
+        return "";
+    }
+    return new Date(value).toLocaleString();
+}
+
+function htmlEscape(value) {
+    if (value == null) {
+        return "";
+    }
+    return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+}
+</script>
+</head>
+<body>
+<div class="place"> <span>位置：</span>
+  <ul class="placeul">
+    <li><a href="manage/index.html">首页</a></li>
+    <li>职位申请查询列表</li>
+  </ul>
+</div>
+<div class="rightinfo">
+  <div class="tools">
+  <ul class="seachform">
+      <li>
+        <div class="vocation">
+          所属企业：<select class="select3" name="companyId" id="companyId" onchange="queryJob(this)">
+            <option value="0">全部企业</option>
+          </select>
+        </div>
+      </li>
+      <li>
+        <div class="vocation">
+          所属职位：<select class="select3" name="jobId" id="jobId">
+            <option value="0">全部职位</option>
+          </select>
+        </div>
+      </li>
+      <li>
+        申请日期：<input type="text" id="startDate" name="startDate" onclick="SelectDate(this)" readonly="readonly" class="scinput"/>--
+        <input type="text" name="endDate" id="endDate" onclick="SelectDate(this)" readonly="readonly" class="scinput"/>
+      </li>
+      <li><input type="button" class="scbtn" value="查询" onclick="query(1)"/></li>
+    </ul>
+  </div>
+  <table class="imgtable">
+    <thead>
+      <tr>
+        <th>姓名</th>
+        <th>申请职位</th>
+        <th>申请状态</th>
+        <th>申请日期</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody id="viewData"></tbody>
+  </table>
+  <div class="pagin" id="pagination"></div>
+</div>
+</body>
+</html>
