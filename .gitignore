@@ -1,6 +1,16 @@
 target/
 .smarttomcat/
 *.log
+*.class
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+*.ctxt
+hs_err_pid*
+.mtj.tmp/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
