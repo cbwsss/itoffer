@@ -16,13 +16,17 @@ public class UserDAO {
     public User login(String userLogname, String userPwd) {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
+        ResultSet rs = null;
         User u = null;
+        if (conn == null) {
+            return null;
+        }
         String sql = "SELECT user_id,user_realname,user_email,user_role,user_state FROM tb_users WHERE user_logname=? and user_pwd=?";
         try {
             pstmt = conn.prepareStatement(sql);
             pstmt.setString(1, userLogname);
             pstmt.setString(2, userPwd);
-            ResultSet rs = pstmt.executeQuery();
+            rs = pstmt.executeQuery();
             if(rs.next()){
                 u = new User();
                 u.setUserId(rs.getInt(1));
@@ -33,9 +37,9 @@ public class UserDAO {
                 u.setUserLogname(userLogname);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to query user login", e);
         } finally {
-            DBUtil.closeJDBC(null, pstmt, conn);
+            DBUtil.closeJDBC(rs, pstmt, conn);
         }
         return u;
     }
@@ -67,7 +71,7 @@ public class UserDAO {
                 list.add(u);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to query user page list", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, connection);
         }
@@ -90,7 +94,7 @@ public class UserDAO {
                 recordCount = rs.getInt(1);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to count user records", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -112,7 +116,7 @@ public class UserDAO {
             pstmt.setInt(6, user.getUserState());
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to save user", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -138,7 +142,7 @@ public class UserDAO {
                 u.setUserState(rs.getInt(6));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to select user by id", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -151,11 +155,10 @@ public class UserDAO {
         String sql = "DELETE FROM tb_users WHERE user_id = ?";
         try {
             pstmt = conn.prepareStatement(sql);
-            System.out.println(uid);
             pstmt.setInt(1, uid);
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to delete user", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -182,7 +185,7 @@ public class UserDAO {
                 success = pstmt.executeUpdate() > 0;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to change user password", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -202,7 +205,7 @@ public class UserDAO {
                 map.put(rs.getInt(1), rs.getInt(2));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to count users by role", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -210,3 +213,4 @@ public class UserDAO {
     }
 
 }
+

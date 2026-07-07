@@ -27,7 +27,7 @@ public class ResumeDAO {
                 recordCount = rs.getInt(1);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -63,7 +63,7 @@ public class ResumeDAO {
                 list.add(resume);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, connection);
         }
@@ -96,7 +96,7 @@ public class ResumeDAO {
                 resume.setResumeState(rs.getInt("resume_state"));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -129,7 +129,7 @@ public class ResumeDAO {
                 resume.setResumeState(rs.getInt("resume_state"));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -177,9 +177,9 @@ public class ResumeDAO {
                     conn.rollback();
                 }
             } catch (SQLException e1) {
-                e1.printStackTrace();
+                DBUtil.logException("Database operation failed", e1);
             }
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -209,7 +209,7 @@ public class ResumeDAO {
             pstmt.setInt(10, basicinfo.getBasicinfoId());
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -225,7 +225,7 @@ public class ResumeDAO {
             pstmt.setInt(2, basicinfoId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -241,7 +241,7 @@ public class ResumeDAO {
             pstmt.setInt(2, basicinfoId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -254,10 +254,11 @@ public class ResumeDAO {
             stmt.executeUpdate("ALTER TABLE tb_resume_basicinfo ADD COLUMN resume_state INT DEFAULT 1");
         } catch (SQLException e) {
             if (e.getErrorCode() != 1060) {
-                e.printStackTrace();
+                DBUtil.logException("Database operation failed", e);
             }
         } finally {
             DBUtil.closeJDBC(null, stmt, null);
         }
     }
 }
+

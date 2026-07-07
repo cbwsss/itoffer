@@ -1,5 +1,18 @@
 package com.qst.itoffer.servlet;
 
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontFormatException;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.Charset;
+import java.security.SecureRandom;
+
 import javax.imageio.ImageIO;
 import javax.servlet.ServletException;
 import javax.servlet.ServletOutputStream;
@@ -8,149 +21,120 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.io.*;
-import java.util.Random;
 
 @WebServlet("/ValidateCodeServlet")
 public class ValidateCodeServlet extends HttpServlet {
-    static{
-        System.setProperty("java.awt.headless","true");//
-    }
     private static final long serialVersionUID = 1L;
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final Charset GBK = Charset.forName("GBK");
+
+    static {
+        System.setProperty("java.awt.headless", "true");
+    }
 
     public ValidateCodeServlet() {
         super();
     }
 
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
-        // 设置响应头 Content-type类型
         response.setContentType("image/jpeg");
-        // 获取二进制数据输出流对象
         ServletOutputStream out = response.getOutputStream();
         HttpSession session = request.getSession();
-        StringBuffer s = new StringBuffer();
+        StringBuilder code = new StringBuilder();
         for (int i = 0; i < 6; i++) {
-            s.append(getRandomChineseChar());
+            code.append(getRandomChineseChar());
         }
-        Random r = new Random();
-        String path= getServletContext().getRealPath("/")+"images/backGround" +r.nextInt(4) + ".jpg";;
-        File f = new File(path);
-        CreateImage(out, f, s.toString(), session);
-
+        String path = getServletContext().getRealPath("/") + "images/backGround" + RANDOM.nextInt(4) + ".jpg";
+        createImage(out, new File(path), code.toString(), session);
     }
 
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         doGet(request, response);
     }
 
     public Color getRandColor(int fc, int bc) {
-        if (fc < 0)
+        if (fc < 0) {
             fc = 0;
-        if (fc > 255)
+        }
+        if (fc > 255) {
             fc = 255;
-        if (bc < 0)
+        }
+        if (bc < 0) {
             bc = 0;
-        if (bc > 255)
+        }
+        if (bc > 255) {
             bc = 255;
-        Random random = new Random();
-        int r = fc + (random.nextInt(bc - fc));
-        int g = fc + (random.nextInt(bc - fc));
-        int b = fc + (random.nextInt(bc - fc));
+        }
+        int r = fc + RANDOM.nextInt(bc - fc);
+        int g = fc + RANDOM.nextInt(bc - fc);
+        int b = fc + RANDOM.nextInt(bc - fc);
         return new Color(r, g, b);
     }
 
-    protected void CreateImage(OutputStream out, File file, String s, HttpSession session)
+    protected void createImage(OutputStream out, File file, String code, HttpSession session)
             throws IOException {
-        Random r = new Random();
-        // 创建缓冲图象
         int width = 600;
         int height = 250;
-        int index=r.nextInt(s.length());
+        int index = RANDOM.nextInt(code.length());
 
         BufferedImage imgbuf = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D graphics2D = imgbuf.createGraphics();
-        graphics2D.drawImage(ImageIO.read(file), 0, 0, 600, 200, null);
-        graphics2D.setColor(new Color(255,255,255));
-        graphics2D.fillRect(0, 200, 600, 100);
-        int[][] points = new int[s.length()][2];
-        Font f=getFont();
-        for (int i = 0; i < s.length(); i++) {
-            f=f.deriveFont(Font.BOLD,24+r.nextInt(16));
-            graphics2D.setFont(f);
-            int x = r.nextInt(width-40);
-            if (x < 36)
-                x += 36;
-            int y = r.nextInt(height-140);
-            if (y < 36)
-                y += 36;
-            graphics2D.setColor(getRandColor(50, 150));
-            graphics2D.drawString(String.valueOf(s.charAt(i)), x, y);
-            points[i][0] = x;
-            points[i][1] = y;
-        }
-        f=f.deriveFont(Font.BOLD,30);
-        graphics2D.setFont(f);
-        graphics2D.setColor(new Color(0,0,0));
-        graphics2D.drawString("请点击图中的",150,240);
-        graphics2D.setColor(new Color(255,0,0));
-        graphics2D.drawString(s.charAt(index)+"", 340, 240);
-        session.setAttribute("Character",s.charAt(index));
-        session.setAttribute("xy", points[index]);
-        System.out.println("Code x:" + points[index][0] + "y:" + points[index][1]);
-        System.out.println("char:" + s.charAt(index));
+        try {
+            graphics2D.drawImage(ImageIO.read(file), 0, 0, 600, 200, null);
+            graphics2D.setColor(new Color(255, 255, 255));
+            graphics2D.fillRect(0, 200, 600, 100);
+            int[][] points = new int[code.length()][2];
+            Font font = getFont();
+            for (int i = 0; i < code.length(); i++) {
+                font = font.deriveFont(Font.BOLD, 24 + RANDOM.nextInt(16));
+                graphics2D.setFont(font);
+                int x = RANDOM.nextInt(width - 40);
+                if (x < 36) {
+                    x += 36;
+                }
+                int y = RANDOM.nextInt(height - 140);
+                if (y < 36) {
+                    y += 36;
+                }
+                graphics2D.setColor(getRandColor(50, 150));
+                graphics2D.drawString(String.valueOf(code.charAt(i)), x, y);
+                points[i][0] = x;
+                points[i][1] = y;
+            }
+            font = font.deriveFont(Font.BOLD, 30);
+            graphics2D.setFont(font);
+            graphics2D.setColor(new Color(0, 0, 0));
+            graphics2D.drawString("请点击图中的", 150, 240);
+            graphics2D.setColor(new Color(255, 0, 0));
+            graphics2D.drawString(String.valueOf(code.charAt(index)), 340, 240);
+            session.setAttribute("Character", code.charAt(index));
+            session.setAttribute("xy", points[index]);
 
-        ImageIO.write(imgbuf, "JPEG", out);
-        out.close();
+            ImageIO.write(imgbuf, "JPEG", out);
+        } finally {
+            graphics2D.dispose();
+        }
     }
 
     public String getRandomChineseChar() {
-        String str = null;
-        int hs, ls;
-        Random random = new Random();
-        hs = (176 + Math.abs(random.nextInt(39)));
-        ls = (161 + Math.abs(random.nextInt(93)));
-        byte[] b = new byte[2];
-        b[0] = (byte) hs;  // 直接强制转换，更高效
-        b[1] = (byte) ls;
-        try {
-            str = new String(b, "GBK"); // 转成中文
-        } catch (UnsupportedEncodingException ex) {
-            ex.printStackTrace();
-        }
-        return str;
+        int highByte = 176 + Math.abs(RANDOM.nextInt(39));
+        int lowByte = 161 + Math.abs(RANDOM.nextInt(93));
+        byte[] bytes = new byte[] {(byte) highByte, (byte) lowByte};
+        return new String(bytes, GBK);
     }
 
-    private Font getFont(){
-        Font font = null;
-        String path = getServletContext().getRealPath("/")+ "fonts/MSYH.TTC";
-        BufferedInputStream bf = null;
-        try {
-            bf = new BufferedInputStream(new FileInputStream(path));
-
-            font = Font.createFont(Font.TRUETYPE_FONT, bf);
+    private Font getFont() {
+        String path = getServletContext().getRealPath("/") + "fonts/MSYH.TTC";
+        try (BufferedInputStream input = new BufferedInputStream(new FileInputStream(path))) {
+            return Font.createFont(Font.TRUETYPE_FONT, input);
         } catch (FontFormatException e) {
-            e.printStackTrace();
-        }
-        catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-        catch (IOException e) {
-            e.printStackTrace();
-        }
-        try {
-            bf.close();
+            throw new IllegalStateException("Invalid font file", e);
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Failed to load font", e);
         }
-        return font;
-
-
     }
-
-
 }

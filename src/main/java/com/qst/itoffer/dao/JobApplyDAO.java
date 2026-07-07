@@ -18,11 +18,10 @@ import java.util.List;
 
 public class JobApplyDAO {
     /**
-     * 保存职位申请信息
+     * 淇濆瓨鑱屼綅鐢宠淇℃伅
      *
-     * @param jobid 职位编号
-     * @param applicantId 求职者编号
-     */
+     * @param jobid 鑱屼綅缂栧彿
+     * @param applicantId 姹傝亴鑰呯紪鍙?     */
     public void save(String jobid, int applicantId) {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
@@ -37,17 +36,16 @@ public class JobApplyDAO {
             pstmt.setInt(4, 1);
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
     }
 
     /**
-     * 查询求职者的职位申请列表
+     * 鏌ヨ姹傝亴鑰呯殑鑱屼綅鐢宠鍒楄〃
      *
-     * @param applicantId 求职者编号
-     * @return 职位申请列表
+     * @param applicantId 姹傝亴鑰呯紪鍙?     * @return 鑱屼綅鐢宠鍒楄〃
      */
     public List<JobApply> getJobApplyList(int applicantId) {
         List<JobApply> list = new ArrayList<JobApply>();
@@ -83,7 +81,7 @@ public class JobApplyDAO {
                 list.add(ja);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -120,7 +118,7 @@ public class JobApplyDAO {
                 list.add(readJobApply(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -147,7 +145,7 @@ public class JobApplyDAO {
                 recordCount = rs.getInt(1);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -239,3 +237,4 @@ public class JobApplyDAO {
         private String whereSql;
     }
 }
+

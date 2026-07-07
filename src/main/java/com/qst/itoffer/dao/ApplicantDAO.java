@@ -25,7 +25,7 @@ public class ApplicantDAO {
                 applicantID = rs.getInt("applicant_id");
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -46,7 +46,7 @@ public class ApplicantDAO {
                 resumeID = rs.getInt(1);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -66,7 +66,7 @@ public class ApplicantDAO {
                 return true;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -84,9 +84,10 @@ public class ApplicantDAO {
             pstmt.setTimestamp(3, new Timestamp(new Date().getTime()));
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
     }
 }
+

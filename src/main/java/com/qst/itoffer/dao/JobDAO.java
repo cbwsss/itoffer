@@ -56,7 +56,7 @@ public class JobDAO {
                 pstmt2 = null;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs2, pstmt2, null);
             DBUtil.closeJDBC(rs, pstmt, conn);
@@ -65,11 +65,8 @@ public class JobDAO {
     }
 
     /**
-     * 根据企业编号或职位名称进行职位信息以及该职位申请人数的查询
-     *
-     * @param companyId 企业编号，0表示不按企业筛选
-     * @param jobName 职位名称，空字符串表示不按职位名称筛选
-     * @return 职位列表
+     * 鏍规嵁浼佷笟缂栧彿鎴栬亴浣嶅悕绉拌繘琛岃亴浣嶄俊鎭互鍙婅鑱屼綅鐢宠浜烘暟鐨勬煡璇?     *
+     * @param companyId 浼佷笟缂栧彿锛?琛ㄧず涓嶆寜浼佷笟绛涢€?     * @param jobName 鑱屼綅鍚嶇О锛岀┖瀛楃涓茶〃绀轰笉鎸夎亴浣嶅悕绉扮瓫閫?     * @return 鑱屼綅鍒楄〃
      */
     public List<Job> query(int companyId, String jobName) {
         List<Job> list = new ArrayList<Job>();
@@ -132,7 +129,7 @@ public class JobDAO {
                 pstmt2 = null;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs2, pstmt2, null);
             DBUtil.closeJDBC(rs, pstmt, conn);
@@ -141,10 +138,8 @@ public class JobDAO {
     }
 
     /**
-     * 根据企业编号查询此企业的所有招聘职位
-     *
-     * @param companyID 企业编号，0表示查询所有企业职位
-     * @return 职位列表
+     * 鏍规嵁浼佷笟缂栧彿鏌ヨ姝や紒涓氱殑鎵€鏈夋嫑鑱樿亴浣?     *
+     * @param companyID 浼佷笟缂栧彿锛?琛ㄧず鏌ヨ鎵€鏈変紒涓氳亴浣?     * @return 鑱屼綅鍒楄〃
      */
     public List<Job> selectJobNameByCompany(int companyID) {
         List<Job> list = new ArrayList<Job>();
@@ -168,7 +163,7 @@ public class JobDAO {
                 list.add(job);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -197,7 +192,7 @@ public class JobDAO {
                 list.add(job);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -205,10 +200,10 @@ public class JobDAO {
     }
 
     /**
-     * 根据职位编号查询职位详细信息
+     * 鏍规嵁鑱屼綅缂栧彿鏌ヨ鑱屼綅璇︾粏淇℃伅
      *
-     * @param jobid 职位编号
-     * @return 职位信息
+     * @param jobid 鑱屼綅缂栧彿
+     * @return 鑱屼綅淇℃伅
      */
     public Job getJobByID(String jobid) {
         Job job = new Job();
@@ -239,10 +234,11 @@ public class JobDAO {
                 job.setCompany(company);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
         return job;
     }
 }
+

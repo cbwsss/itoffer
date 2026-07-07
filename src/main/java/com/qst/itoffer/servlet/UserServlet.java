@@ -61,7 +61,6 @@ public class UserServlet extends HttpServlet {
             String ys=request.getParameter("y");
             Integer x=Integer.parseInt(xs);
             Integer y=Integer.parseInt(ys);
-            System.out.println(" checked x:"+xs+"y:"+ys);
             int[]xy= (int[]) session.getAttribute("xy");
             if(x>xy[0]-10&&x<xy[0]+50&&y>xy[1]-50&&y<xy[1]+10){
                 session.setAttribute("successCode", "true");

@@ -38,7 +38,7 @@ public class CompanyDAO {
                 list.add(company);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -75,7 +75,7 @@ public class CompanyDAO {
                 list.add(company);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -97,7 +97,7 @@ public class CompanyDAO {
                 recordCount = rs.getInt(1);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -140,7 +140,7 @@ public class CompanyDAO {
                 list.add(company);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, connection);
         }
@@ -168,7 +168,7 @@ public class CompanyDAO {
                 recordCount = rs.getInt(1);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -194,7 +194,7 @@ public class CompanyDAO {
             pstmt.setString(9, company.getCompanyPic());
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -223,7 +223,7 @@ public class CompanyDAO {
                 company.setCompanyPic(rs.getString(10));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -250,16 +250,15 @@ public class CompanyDAO {
             pstmt.setInt(10, company.getCompanyId());
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
     }
 
     /**
-     * 更新企业的浏览次数
-     *
-     * @param id 企业编号
+     * 鏇存柊浼佷笟鐨勬祻瑙堟鏁?     *
+     * @param id 浼佷笟缂栧彿
      */
     public void updateCompanyViewCount(int id) {
         Connection conn = DBUtil.getConnection();
@@ -273,7 +272,7 @@ public class CompanyDAO {
             pstmt.setInt(1, id);
             pstmt.executeUpdate();
         } catch (Exception e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -289,7 +288,7 @@ public class CompanyDAO {
             pstmt.setInt(2, companyId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -304,7 +303,7 @@ public class CompanyDAO {
             pstmt.setInt(1, companyId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -326,10 +325,11 @@ public class CompanyDAO {
                 list.add(company);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
         return list;
     }
 }
+

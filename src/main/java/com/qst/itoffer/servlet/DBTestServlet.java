@@ -25,6 +25,10 @@ public class DBTestServlet extends HttpServlet {
         response.setContentType("text/plain");
         PrintWriter out = response.getWriter();
         Connection conn = DBUtil.getConnection();
-        out.println("conn:" + conn);
+        try {
+            out.println(conn == null ? "database connection failed" : "database connection ok");
+        } finally {
+            DBUtil.closeJDBC(null, null, conn);
+        }
     }
 }
