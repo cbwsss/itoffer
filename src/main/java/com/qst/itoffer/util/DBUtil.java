@@ -13,7 +13,7 @@ public class DBUtil {
     private static final Logger LOGGER = Logger.getLogger(DBUtil.class.getName());
 
     static String user = getConfig("ITOFFER_DB_USER", "root");
-    static String password = getConfig("ITOFFER_DB_PASSWORD", "wenwen051206/");
+    static String password = getConfig("ITOFFER_DB_PASSWORD", "123456");
     static String url = getConfig("ITOFFER_DB_URL",
             "jdbc:mysql://localhost:3306/itoffer?characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true");
 
