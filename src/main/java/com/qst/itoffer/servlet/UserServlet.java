@@ -61,7 +61,12 @@ public class UserServlet extends HttpServlet {
             String ys=request.getParameter("y");
             Integer x=Integer.parseInt(xs);
             Integer y=Integer.parseInt(ys);
-            int[]xy= (int[]) session.getAttribute("xy");
+            Object xyValue = session.getAttribute("xy");
+            if (!(xyValue instanceof int[])) {
+                out.print("faild");
+                return;
+            }
+            int[]xy= (int[]) xyValue;
             if(x>xy[0]-10&&x<xy[0]+50&&y>xy[1]-50&&y<xy[1]+10){
                 session.setAttribute("successCode", "true");
                 session.setAttribute("errMsg", null);
@@ -85,7 +90,7 @@ public class UserServlet extends HttpServlet {
             dao.delete(uid);
             response.sendRedirect("manage/userList.jsp");
         }else if("changePassword".equals(type)){
-            User user = (User) session.getAttribute("SESSION_USER");
+            User user = getSessionUser(session);
             String oldPwd = request.getParameter("oldPwd");
             String newPwd = request.getParameter("newPwd");
             String confirmPwd = request.getParameter("confirmPwd");
@@ -111,10 +116,8 @@ public class UserServlet extends HttpServlet {
 
     @SuppressWarnings("unchecked")
     private void forceLogout(int userId) {
-        Map<String, User> onlineUserMap =
-                (Map<String, User>) getServletContext().getAttribute("ONLINE_USER");
-        Map<String, HttpSession> onlineSessionMap =
-                (Map<String, HttpSession>) getServletContext().getAttribute("ONLINE_SESSION");
+        Map<String, User> onlineUserMap = getOnlineUserMap();
+        Map<String, HttpSession> onlineSessionMap = getOnlineSessionMap();
         if (onlineUserMap == null || onlineSessionMap == null) {
             return;
         }
@@ -137,5 +140,22 @@ public class UserServlet extends HttpServlet {
             onlineUserMap.remove(targetLogname);
             onlineSessionMap.remove(targetLogname);
         }
+    }
+
+    private User getSessionUser(HttpSession session) {
+        Object value = session.getAttribute("SESSION_USER");
+        return value instanceof User ? (User) value : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, User> getOnlineUserMap() {
+        Object value = getServletContext().getAttribute("ONLINE_USER");
+        return value instanceof Map ? (Map<String, User>) value : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, HttpSession> getOnlineSessionMap() {
+        Object value = getServletContext().getAttribute("ONLINE_SESSION");
+        return value instanceof Map ? (Map<String, HttpSession>) value : null;
     }
 }

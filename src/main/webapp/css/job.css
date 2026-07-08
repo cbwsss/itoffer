@@ -141,3 +141,193 @@ UNUSEDUNUSEDUNUSED.aui_e,UNUSEDUNUSEDUNUSED.aui_n,UNUSEDUNUSED.aui_ne,UNUSEDUNUS
 .it-listbox a:hover{color:#0b828e;text-decoration:none}
 .it-listbox .it-listbox-content li{padding:4px 0;border-bottom:solid #ddd 1px}
 .it-listbox .it-listbox-content .tn-icon{float:left;margin:5px 3px 0 0;background-position:-224px 0}
+
+/* BOSS-style applicant job detail */
+.job-detail-page {
+	background: #f5f7f9;
+	color: #1f2329;
+	font-family: "Microsoft Yahei", Arial, sans-serif;
+}
+
+.boss-detail {
+	margin-top: 50px;
+}
+
+.detail-hero {
+	background: linear-gradient(135deg, #12b8a6 0%, #1f9ec8 100%);
+	color: #fff;
+	padding: 34px 0;
+}
+
+.detail-hero-inner {
+	align-items: flex-end;
+	display: flex;
+	justify-content: space-between;
+	margin: 0 auto;
+	width: 1000px;
+}
+
+.detail-breadcrumb {
+	color: #dffaf6;
+	font-size: 13px;
+	line-height: 22px;
+	margin-bottom: 10px;
+}
+
+.detail-breadcrumb a {
+	color: #fff;
+}
+
+.detail-title-block h1 {
+	color: #fff;
+	font-size: 30px;
+	line-height: 40px;
+	margin: 0 0 10px;
+}
+
+.detail-meta span {
+	border-right: 1px solid rgba(255, 255, 255, .38);
+	color: #eefefd;
+	font-size: 14px;
+	line-height: 20px;
+	margin-right: 14px;
+	padding-right: 14px;
+}
+
+.detail-meta span:last-child {
+	border-right: 0;
+}
+
+.detail-salary-block {
+	text-align: right;
+}
+
+.detail-salary-block strong {
+	color: #fff2db;
+	display: block;
+	font-size: 28px;
+	line-height: 38px;
+	margin-bottom: 14px;
+}
+
+.detail-apply-btn {
+	background: #fff;
+	border-radius: 4px;
+	color: #00a68a;
+	display: inline-block;
+	font-size: 16px;
+	font-weight: bold;
+	line-height: 42px;
+	padding: 0 34px;
+}
+
+.detail-apply-btn:hover {
+	color: #008a74;
+}
+
+.detail-layout {
+	align-items: flex-start;
+	display: flex;
+	gap: 18px;
+	margin: 18px auto 0;
+	width: 1000px;
+}
+
+.detail-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.detail-aside {
+	width: 280px;
+}
+
+.detail-panel,
+.company-panel {
+	background: #fff;
+	border: 1px solid #edf0f2;
+	border-radius: 6px;
+	margin-bottom: 14px;
+	padding: 22px;
+}
+
+.detail-panel h2 {
+	border-left: 4px solid #00a68a;
+	color: #1f2329;
+	font-size: 18px;
+	line-height: 24px;
+	margin: 0 0 18px;
+	padding-left: 10px;
+}
+
+.job-description {
+	color: #3d4652;
+	font-size: 14px;
+	line-height: 28px;
+	white-space: pre-line;
+}
+
+.detail-tags span {
+	background: #f2f5f7;
+	border-radius: 4px;
+	color: #6b7280;
+	display: inline-block;
+	line-height: 28px;
+	margin: 0 8px 8px 0;
+	padding: 0 12px;
+}
+
+.company-logo-large {
+	align-items: center;
+	background: #f0fbf9;
+	border: 1px solid #bcece3;
+	border-radius: 6px;
+	color: #00a68a;
+	display: flex;
+	font-size: 32px;
+	font-weight: bold;
+	height: 110px;
+	justify-content: center;
+	margin-bottom: 16px;
+	overflow: hidden;
+}
+
+.company-panel h3 {
+	color: #1f2329;
+	font-size: 18px;
+	line-height: 26px;
+	margin: 0 0 8px;
+}
+
+.company-panel p {
+	color: #6b7280;
+	font-size: 13px;
+	line-height: 22px;
+	margin: 0;
+}
+
+.company-panel a {
+	background: #e9fbf8;
+	border: 1px solid #bcece3;
+	border-radius: 4px;
+	color: #00a68a;
+	display: block;
+	line-height: 36px;
+	margin-top: 16px;
+	text-align: center;
+}
+
+.quick-panel {
+	padding-bottom: 12px;
+}
+
+.quick-panel a {
+	border-top: 1px solid #f0f2f5;
+	color: #4e5969;
+	display: block;
+	line-height: 42px;
+}
+
+.quick-panel a:first-of-type {
+	border-top: 0;
+}

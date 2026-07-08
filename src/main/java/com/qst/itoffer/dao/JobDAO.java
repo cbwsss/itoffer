@@ -7,6 +7,7 @@ import com.qst.itoffer.util.DBUtil;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,7 +56,7 @@ public class JobDAO {
                 rs2 = null;
                 pstmt2 = null;
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs2, pstmt2, null);
@@ -128,7 +129,7 @@ public class JobDAO {
                 rs2 = null;
                 pstmt2 = null;
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs2, pstmt2, null);
@@ -162,7 +163,7 @@ public class JobDAO {
                 job.setJobName(rs.getString("job_name"));
                 list.add(job);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
@@ -191,7 +192,7 @@ public class JobDAO {
                 job.setJobState(rs.getInt("job_state"));
                 list.add(job);
             }
-        } catch (Exception e) {
+        } catch (SQLException | NumberFormatException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
@@ -211,7 +212,7 @@ public class JobDAO {
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         try {
-            String sql = "SELECT tb_job.*,company_pic "
+            String sql = "SELECT tb_job.*,company_name,company_area,company_size,company_type,company_pic "
                     + "FROM tb_job "
                     + "INNER JOIN tb_company ON tb_job.company_id = tb_company.company_id "
                     + "WHERE job_id=?";
@@ -230,10 +231,14 @@ public class JobDAO {
 
                 Company company = new Company();
                 company.setCompanyId(rs.getInt("company_id"));
+                company.setCompanyName(rs.getString("company_name"));
+                company.setCompanyArea(rs.getString("company_area"));
+                company.setCompanySize(rs.getString("company_size"));
+                company.setCompanyType(rs.getString("company_type"));
                 company.setCompanyPic(rs.getString("company_pic"));
                 job.setCompany(company);
             }
-        } catch (Exception e) {
+        } catch (SQLException | NumberFormatException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);

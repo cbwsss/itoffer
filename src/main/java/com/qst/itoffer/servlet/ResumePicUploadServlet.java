@@ -42,7 +42,12 @@ public class ResumePicUploadServlet extends HttpServlet {
         }
         part.write(filepath + "/" + newFileName);
 
-        int resumeID = (Integer) request.getSession().getAttribute("SESSION_RESUMEID");
+        Object resumeIdValue = request.getSession().getAttribute("SESSION_RESUMEID");
+        if (!(resumeIdValue instanceof Integer)) {
+            response.sendRedirect("ResumeBasicinfoServlet?type=select");
+            return;
+        }
+        int resumeID = (Integer) resumeIdValue;
         ResumeDAO dao = new ResumeDAO();
         dao.updateHeadShot(resumeID, newFileName);
         response.sendRedirect("ResumeBasicinfoServlet?type=select");

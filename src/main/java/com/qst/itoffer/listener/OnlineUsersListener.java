@@ -13,22 +13,22 @@ import javax.servlet.http.HttpSessionBindingEvent;
 
 @WebListener
 public class OnlineUsersListener implements HttpSessionAttributeListener {
-    @SuppressWarnings("unchecked")
     public void attributeAdded(HttpSessionBindingEvent event) {
         if ("SESSION_USER".equals(event.getName())) {
+            if (!(event.getValue() instanceof User)) {
+                return;
+            }
             User user = (User) event.getValue();
             ServletContext application = event.getSession().getServletContext();
 
-            Map<String, User> onlineUserMap =
-                    (Map<String, User>) application.getAttribute("ONLINE_USER");
+            Map<String, User> onlineUserMap = getOnlineUserMap(application);
             if (onlineUserMap == null) {
                 onlineUserMap = new Hashtable<String, User>();
             }
             onlineUserMap.put(user.getUserLogname(), user);
             application.setAttribute("ONLINE_USER", onlineUserMap);
 
-            Map<String, HttpSession> onlineSessionMap =
-                    (Map<String, HttpSession>) application.getAttribute("ONLINE_SESSION");
+            Map<String, HttpSession> onlineSessionMap = getOnlineSessionMap(application);
             if (onlineSessionMap == null) {
                 onlineSessionMap = new Hashtable<String, HttpSession>();
             }
@@ -49,47 +49,56 @@ public class OnlineUsersListener implements HttpSessionAttributeListener {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void removeOnlineUser(HttpSessionBindingEvent event) {
         if (!"SESSION_USER".equals(event.getName())) {
+            return;
+        }
+        if (!(event.getValue() instanceof User)) {
             return;
         }
         User user = (User) event.getValue();
         ServletContext application = event.getSession().getServletContext();
 
-        Map<String, User> onlineUserMap =
-                (Map<String, User>) application.getAttribute("ONLINE_USER");
+        Map<String, User> onlineUserMap = getOnlineUserMap(application);
         if (onlineUserMap != null) {
             onlineUserMap.remove(user.getUserLogname());
             application.setAttribute("ONLINE_USER", onlineUserMap);
         }
 
-        Map<String, HttpSession> onlineSessionMap =
-                (Map<String, HttpSession>) application.getAttribute("ONLINE_SESSION");
+        Map<String, HttpSession> onlineSessionMap = getOnlineSessionMap(application);
         if (onlineSessionMap != null) {
             onlineSessionMap.remove(user.getUserLogname());
             application.setAttribute("ONLINE_SESSION", onlineSessionMap);
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void addOnlineUser(HttpSessionBindingEvent event, User user) {
         ServletContext application = event.getSession().getServletContext();
 
-        Map<String, User> onlineUserMap =
-                (Map<String, User>) application.getAttribute("ONLINE_USER");
+        Map<String, User> onlineUserMap = getOnlineUserMap(application);
         if (onlineUserMap == null) {
             onlineUserMap = new Hashtable<String, User>();
         }
         onlineUserMap.put(user.getUserLogname(), user);
         application.setAttribute("ONLINE_USER", onlineUserMap);
 
-        Map<String, HttpSession> onlineSessionMap =
-                (Map<String, HttpSession>) application.getAttribute("ONLINE_SESSION");
+        Map<String, HttpSession> onlineSessionMap = getOnlineSessionMap(application);
         if (onlineSessionMap == null) {
             onlineSessionMap = new Hashtable<String, HttpSession>();
         }
         onlineSessionMap.put(user.getUserLogname(), event.getSession());
         application.setAttribute("ONLINE_SESSION", onlineSessionMap);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, User> getOnlineUserMap(ServletContext application) {
+        Object value = application.getAttribute("ONLINE_USER");
+        return value instanceof Map ? (Map<String, User>) value : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, HttpSession> getOnlineSessionMap(ServletContext application) {
+        Object value = application.getAttribute("ONLINE_SESSION");
+        return value instanceof Map ? (Map<String, HttpSession>) value : null;
     }
 }

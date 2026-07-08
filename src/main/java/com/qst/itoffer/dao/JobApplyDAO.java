@@ -152,6 +152,23 @@ public class JobApplyDAO {
         return recordCount;
     }
 
+    public boolean updateApplyState(int applyId, int applyState) {
+        Connection conn = DBUtil.getConnection();
+        PreparedStatement pstmt = null;
+        String sql = "UPDATE tb_jobapply SET apply_state = ? WHERE apply_id = ?";
+        try {
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, applyState);
+            pstmt.setInt(2, applyId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            DBUtil.logException("Database operation failed", e);
+        } finally {
+            DBUtil.closeJDBC(null, pstmt, conn);
+        }
+        return false;
+    }
+
     private QueryCondition buildCondition(String companyId, String jobId, String startDate, String endDate) {
         QueryCondition condition = new QueryCondition();
         condition.companyId = parseInt(companyId);

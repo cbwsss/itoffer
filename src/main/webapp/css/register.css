@@ -159,3 +159,35 @@ a.it-renren-gray:hover {
 	overflow: auto;
 	font-family: Microsoft YaHei
 }
+
+@import url("login.css?v=20260708e");
+
+.register-shell .login-hero {
+	background: linear-gradient(120deg, #083d4a 0%, #05bbb8 58%, #65dfc7 100%);
+}
+
+.terms-modal {
+	border: 0 !important;
+	border-radius: 14px;
+	box-shadow: 0 20px 54px rgba(0, 0, 0, .22);
+	box-sizing: border-box;
+	height: auto !important;
+	left: 50% !important;
+	max-width: 560px;
+	padding: 28px !important;
+	top: 22% !important;
+	transform: translateX(-50%);
+	width: 560px !important;
+}
+
+.terms-modal h3 {
+	color: #101418;
+	font-size: 24px;
+	margin: 0 0 14px;
+}
+
+.terms-modal p {
+	color: #59636f;
+	font-size: 15px;
+	line-height: 26px;
+}

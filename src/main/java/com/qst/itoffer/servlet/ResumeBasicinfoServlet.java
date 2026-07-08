@@ -3,6 +3,8 @@ package com.qst.itoffer.servlet;
 import com.qst.itoffer.bean.Applicant;
 import com.qst.itoffer.bean.ResumeBasicinfo;
 import com.qst.itoffer.dao.ResumeDAO;
+import com.qst.itoffer.dao.ResumeExtraDAO;
+import com.qst.itoffer.util.TextEncodingUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -34,11 +36,19 @@ public class ResumeBasicinfoServlet extends HttpServlet {
 
         String type = request.getParameter("type");
         if ("select".equals(type)) {
-            Applicant applicant = (Applicant) request.getSession().getAttribute("SESSION_APPLICANT");
+            Applicant applicant = getSessionApplicant(request);
+            if (applicant == null) {
+                response.sendRedirect("applicant_login.jsp");
+                return;
+            }
             ResumeDAO dao = new ResumeDAO();
             ResumeBasicinfo basicinfo = dao.selectBasicinfoByApplicantID(applicant.getApplicantId());
             if (basicinfo.getBasicinfoId() != 0) {
                 request.getSession().setAttribute("SESSION_RESUMEID", basicinfo.getBasicinfoId());
+                ResumeExtraDAO extraDAO = new ResumeExtraDAO();
+                request.setAttribute("educationList", extraDAO.listEducation(basicinfo.getBasicinfoId()));
+                request.setAttribute("projectList", extraDAO.listProject(basicinfo.getBasicinfoId()));
+                request.setAttribute("attachmentList", extraDAO.listAttachment(basicinfo.getBasicinfoId()));
             } else {
                 request.getSession().removeAttribute("SESSION_RESUMEID");
             }
@@ -46,13 +56,21 @@ public class ResumeBasicinfoServlet extends HttpServlet {
             request.getRequestDispatcher("applicant/resume.jsp").forward(request, response);
         } else if ("add".equals(type)) {
             ResumeBasicinfo basicinfo = requestDataObj(request);
-            Applicant applicant = (Applicant) request.getSession().getAttribute("SESSION_APPLICANT");
+            Applicant applicant = getSessionApplicant(request);
+            if (applicant == null) {
+                response.sendRedirect("applicant_login.jsp");
+                return;
+            }
             ResumeDAO dao = new ResumeDAO();
             int basicinfoID = dao.add(basicinfo, applicant.getApplicantId());
             request.getSession().setAttribute("SESSION_RESUMEID", basicinfoID);
             response.sendRedirect("ResumeBasicinfoServlet?type=select");
         } else if ("updateSelect".equals(type)) {
-            Applicant applicant = (Applicant) request.getSession().getAttribute("SESSION_APPLICANT");
+            Applicant applicant = getSessionApplicant(request);
+            if (applicant == null) {
+                response.sendRedirect("applicant_login.jsp");
+                return;
+            }
             ResumeDAO dao = new ResumeDAO();
             ResumeBasicinfo basicinfo = dao.selectBasicinfoByApplicantID(applicant.getApplicantId());
             request.setAttribute("basicinfo", basicinfo);
@@ -68,15 +86,15 @@ public class ResumeBasicinfoServlet extends HttpServlet {
     }
 
     private ResumeBasicinfo requestDataObj(HttpServletRequest request) {
-        String realname = request.getParameter("realName");
-        String gender = request.getParameter("gender");
+        String realname = TextEncodingUtil.fixMojibake(request.getParameter("realName"));
+        String gender = TextEncodingUtil.normalizeGender(request.getParameter("gender"));
         String birthday = request.getParameter("birthday");
-        String currentLoc = request.getParameter("currentLoc");
-        String residentLoc = request.getParameter("residentLoc");
+        String currentLoc = TextEncodingUtil.fixMojibake(request.getParameter("currentLoc"));
+        String residentLoc = TextEncodingUtil.fixMojibake(request.getParameter("residentLoc"));
         String telephone = request.getParameter("telephone");
         String email = request.getParameter("email");
-        String jobIntension = request.getParameter("jobIntension");
-        String jobExperience = request.getParameter("jobExperience");
+        String jobIntension = TextEncodingUtil.fixMojibake(request.getParameter("jobIntension"));
+        String jobExperience = TextEncodingUtil.normalizeJobExperience(request.getParameter("jobExperience"));
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         Date birthdayDate = null;
@@ -92,5 +110,10 @@ public class ResumeBasicinfoServlet extends HttpServlet {
                 currentLoc, residentLoc, telephone, email, jobIntension, jobExperience);
         basicinfo.setHeadShot("");
         return basicinfo;
+    }
+
+    private Applicant getSessionApplicant(HttpServletRequest request) {
+        Object value = request.getSession().getAttribute("SESSION_APPLICANT");
+        return value instanceof Applicant ? (Applicant) value : null;
     }
 }

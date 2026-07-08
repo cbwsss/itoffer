@@ -105,6 +105,10 @@ public class CompanyDAO {
     }
 
     public List<Company> getHomeCompanyPageList(int pageNo, int pageSize) {
+        return getHomeCompanyPageList(pageNo, pageSize, null);
+    }
+
+    public List<Company> getHomeCompanyPageList(int pageNo, int pageSize, String keyword) {
         int firstIndex = pageSize * (pageNo - 1);
         List<Company> list = new ArrayList<Company>();
         Connection connection = DBUtil.getConnection();
@@ -114,22 +118,39 @@ public class CompanyDAO {
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         try {
-            String sql = "SELECT tb_company.company_id,tb_company.company_pic,"
+            String sql = "SELECT tb_company.company_id,tb_company.company_name,tb_company.company_area,"
+                    + "tb_company.company_size,tb_company.company_type,tb_company.company_pic,"
                     + "tb_job.job_id,tb_job.job_name,tb_job.job_salary,tb_job.job_area,tb_job.job_endtime "
                     + "FROM tb_company "
                     + "LEFT JOIN tb_job ON tb_job.company_id = tb_company.company_id "
                     + "WHERE tb_company.company_state = 1 "
                     + "AND tb_job.job_id IN ("
                     + "SELECT MAX(job_id) FROM tb_job WHERE job_state = 1 GROUP BY company_id"
-                    + ") ORDER BY tb_company.company_sort DESC,tb_company.company_id DESC LIMIT ?,?";
+                    + ") ";
+            boolean hasKeyword = keyword != null && !"".equals(keyword.trim());
+            if (hasKeyword) {
+                sql += "AND (tb_company.company_name LIKE ? OR tb_job.job_name LIKE ? OR tb_job.job_area LIKE ?) ";
+            }
+            sql += "ORDER BY tb_company.company_sort DESC,tb_company.company_id DESC LIMIT ?,?";
             pstmt = connection.prepareStatement(sql);
-            pstmt.setInt(1, firstIndex);
-            pstmt.setInt(2, pageSize);
+            int index = 1;
+            if (hasKeyword) {
+                String keywordLike = "%" + keyword.trim() + "%";
+                pstmt.setString(index++, keywordLike);
+                pstmt.setString(index++, keywordLike);
+                pstmt.setString(index++, keywordLike);
+            }
+            pstmt.setInt(index++, firstIndex);
+            pstmt.setInt(index, pageSize);
             rs = pstmt.executeQuery();
             while (rs.next()) {
                 Company company = new Company();
                 Job job = new Job();
                 company.setCompanyId(rs.getInt("company_id"));
+                company.setCompanyName(rs.getString("company_name"));
+                company.setCompanyArea(rs.getString("company_area"));
+                company.setCompanySize(rs.getString("company_size"));
+                company.setCompanyType(rs.getString("company_type"));
                 company.setCompanyPic(rs.getString("company_pic"));
                 job.setJobId(rs.getInt("job_id"));
                 job.setJobName(rs.getString("job_name"));
@@ -139,7 +160,7 @@ public class CompanyDAO {
                 company.getJobs().add(job);
                 list.add(company);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, connection);
@@ -148,6 +169,10 @@ public class CompanyDAO {
     }
 
     public int getHomeRecordCount() {
+        return getHomeRecordCount(null);
+    }
+
+    public int getHomeRecordCount(String keyword) {
         int recordCount = 0;
         Connection conn = DBUtil.getConnection();
         if (conn == null) {
@@ -161,13 +186,23 @@ public class CompanyDAO {
                     + "WHERE tb_company.company_state = 1 "
                     + "AND tb_job.job_id IN ("
                     + "SELECT MAX(job_id) FROM tb_job WHERE job_state = 1 GROUP BY company_id"
-                    + ")";
+                    + ") ";
+            boolean hasKeyword = keyword != null && !"".equals(keyword.trim());
+            if (hasKeyword) {
+                sql += "AND (tb_company.company_name LIKE ? OR tb_job.job_name LIKE ? OR tb_job.job_area LIKE ?) ";
+            }
             pstmt = conn.prepareStatement(sql);
+            if (hasKeyword) {
+                String keywordLike = "%" + keyword.trim() + "%";
+                pstmt.setString(1, keywordLike);
+                pstmt.setString(2, keywordLike);
+                pstmt.setString(3, keywordLike);
+            }
             rs = pstmt.executeQuery();
             if (rs.next()) {
                 recordCount = rs.getInt(1);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
@@ -271,7 +306,7 @@ public class CompanyDAO {
             pstmt = conn.prepareStatement(sql);
             pstmt.setInt(1, id);
             pstmt.executeUpdate();
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);

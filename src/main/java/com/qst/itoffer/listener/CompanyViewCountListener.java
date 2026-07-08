@@ -17,6 +17,9 @@ public class CompanyViewCountListener implements ServletRequestListener {
     }
 
     public void requestInitialized(ServletRequestEvent sre) {
+        if (!(sre.getServletRequest() instanceof HttpServletRequest)) {
+            return;
+        }
         HttpServletRequest request = (HttpServletRequest) sre.getServletRequest();
         String requestURI = request.getRequestURI();
         String type = request.getParameter("type");

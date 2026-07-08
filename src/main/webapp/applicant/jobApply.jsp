@@ -11,74 +11,88 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>我的申请 - ITOffer</title>
 <base href="<%=basePath%>">
-<link href="css/base.css" rel="stylesheet" type="text/css">
-<link href="css/myapplys.css" rel="stylesheet" type="text/css">
+<link href="css/base.css?v=20260708f" rel="stylesheet" type="text/css">
+<link href="css/myapplys.css?v=20260708f" rel="stylesheet" type="text/css">
 </head>
-<body>
+<body class="account-page apply-page">
 <jsp:include page="../top.jsp"></jsp:include>
-<div id="tn-content" class="tn-content-bg">
-  <div class="tn-wrapper">
-    <div class="tn-grid">
-      <div class="it-content-box it-person">
-        <div class="tn-box-content">
-          <div class="tn-tabs">
-            <ul class="tn-tabs-nav tn-widget-content">
-              <li><a href="ResumeBasicinfoServlet?type=select">我的简历</a></li>
-              <li class="tn-tabs-selected"><a href="JobApplyServlet?type=myapply">我的申请</a></li>
-            </ul>
-            <div class="tn-tabs-panel tn-widget-content">
-              <table class="tn-table-grid">
-                <tbody>
-                  <tr class="tn-table-grid-header">
-                    <th class="it-text-ctnter" width="30%">企业名称</th>
-                    <th class="it-text-ctnter" width="30%">职位名称</th>
-                    <th class="it-text-ctnter" width="40%">申请状态</th>
-                  </tr>
-                  <c:forEach items="${requestScope.jobList}" var="apply">
-                  <tr class="tn-table-grid-row">
-                    <td class="tn-width-auto">
-                      <a href="CompanyViewServlet?type=select&id=${apply.job.company.companyId}" target="_blank">
-                        ${apply.job.company.companyName}
-                      </a>
-                    </td>
-                    <td class="tn-width-pic-mini">
-                      <a href="JobServlet?type=select&jobid=${apply.job.jobId}" target="_blank">
-                        ${apply.job.jobName}
-                      </a>
-                    </td>
-                    <td class="tn-width-category">
-                      <div class="tn-instructions">
-                        <div class="it-instructions-tit">
-                          <span style="width: 26px">申请</span>
-                          <span style="width: 120px">审核</span>
-                          <span style="width: 120px">通知</span>
-                        </div>
-                        <div class="tn-progress-bar tn-widget-content tn-corner-all">
-                          <c:choose>
-                            <c:when test="${apply.applyState == 1}">
-                              <div style="width: 10%;" class="tn-progress-bar-value tn-widget-header tn-corner-left tn-border-tbl"></div>
-                            </c:when>
-                            <c:when test="${apply.applyState == 2}">
-                              <div style="width: 50%;" class="tn-progress-bar-value tn-widget-header tn-corner-left tn-border-tbl"></div>
-                            </c:when>
-                            <c:when test="${apply.applyState == 3}">
-                              <div style="width: 100%;" class="tn-progress-bar-value tn-widget-header tn-corner-left tn-border-tbl"></div>
-                            </c:when>
-                          </c:choose>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                  </c:forEach>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
+
+<main class="account-shell apply-shell">
+  <section class="account-hero apply-hero">
+    <div>
+      <p class="eyebrow">ITOffer Applications</p>
+      <h1>我的申请</h1>
+      <p>集中查看所有投递记录、岗位详情和当前进度，及时跟进面试通知。</p>
     </div>
-  </div>
-</div>
+    <div class="hero-actions">
+      <a class="outline-btn" href="ResumeBasicinfoServlet?type=select">完善简历</a>
+      <a class="primary-btn" href="index.jsp">继续找职位</a>
+    </div>
+  </section>
+
+  <nav class="account-tabs" aria-label="个人中心导航">
+    <a href="ResumeBasicinfoServlet?type=select">我的简历</a>
+    <a class="active" href="JobApplyServlet?type=myapply">我的申请</a>
+  </nav>
+
+  <section class="apply-card">
+    <div class="apply-card-head">
+      <div>
+        <span class="section-kicker">Pipeline</span>
+        <h2>投递进度</h2>
+      </div>
+      <p>申请后可进入审核，企业通过后会发送通知。</p>
+    </div>
+
+    <div class="apply-list">
+      <c:choose>
+        <c:when test="${empty requestScope.jobList}">
+          <div class="empty-state">暂时没有申请记录，去首页筛选适合的职位并立即投递。</div>
+        </c:when>
+        <c:otherwise>
+          <c:forEach items="${requestScope.jobList}" var="apply">
+            <article class="apply-row">
+              <div class="apply-company">
+                <a href="CompanyViewServlet?type=select&id=${apply.job.company.companyId}" target="_blank">
+                  ${apply.job.company.companyName}
+                </a>
+                <span>企业主页</span>
+              </div>
+              <div class="apply-job">
+                <a href="JobServlet?type=select&jobid=${apply.job.jobId}" target="_blank">
+                  ${apply.job.jobName}
+                </a>
+                <p>点击查看职位详情和岗位要求</p>
+              </div>
+              <div class="apply-status">
+                <c:choose>
+                  <c:when test="${apply.applyState == 1}">
+                    <span class="status-label">已申请</span>
+                    <div class="status-steps step-1"><i></i></div>
+                  </c:when>
+                  <c:when test="${apply.applyState == 2}">
+                    <span class="status-label">审核中</span>
+                    <div class="status-steps step-2"><i></i></div>
+                  </c:when>
+                  <c:when test="${apply.applyState == 3}">
+                    <span class="status-label">已通知</span>
+                    <div class="status-steps step-3"><i></i></div>
+                  </c:when>
+                  <c:otherwise>
+                    <span class="status-label">处理中</span>
+                    <div class="status-steps step-1"><i></i></div>
+                  </c:otherwise>
+                </c:choose>
+                <div class="status-text"><span>申请</span><span>审核</span><span>通知</span></div>
+              </div>
+            </article>
+          </c:forEach>
+        </c:otherwise>
+      </c:choose>
+    </div>
+  </section>
+</main>
+
 <jsp:include page="/foot.jsp"></jsp:include>
 </body>
 </html>

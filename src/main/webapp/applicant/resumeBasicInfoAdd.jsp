@@ -19,7 +19,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
         var telephone = document.getElementById("telephone");
         var email = document.getElementById("email");
         var emailPattern = /^([a-zA-Z0-9_-])+@([a-zA-Z0-9_-])+(.[a-zA-Z0-9_-])+/;
-        var phonePattern = /^(((13[0-9]{1})|159|153)+\d{8})$/;
+        var phonePattern = /^1[3-9]\d{9}$/;
 
         if (realname.value == "") {
             alert("姓名不能为空！");
@@ -31,7 +31,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
             telephone.focus();
             return false;
         } else if (!phonePattern.test(telephone.value)) {
-            alert("手机号格式不正确！");
+            alert("请输入11位中国大陆手机号，例如：13812345678。");
             telephone.focus();
             return false;
         }
@@ -108,7 +108,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
                             <table width="350" border="0" cellpadding="3" cellspacing="1" bgcolor="#EEEEEE">
                                 <tr>
                                     <td width="110" align="right" bgcolor="#F8F8F8">手机：</td>
-                                    <td bgcolor="#F8F8F8" align="left"><input type="text" id="telephone" name="telephone"><font style="color: red">*</font></td>
+                                    <td bgcolor="#F8F8F8" align="left"><input type="tel" id="telephone" name="telephone" maxlength="11" placeholder="请输入11位手机号，如13812345678"><font style="color: red">*</font></td>
                                 </tr>
                             </table>
                             <div class="he"></div>

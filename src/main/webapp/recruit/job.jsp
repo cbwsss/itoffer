@@ -4,93 +4,78 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>职位详情 - 锐聘网</title>
-<link href="css/base.css" type="text/css" rel="stylesheet">
-<link href="css/job.css" type="text/css" rel="stylesheet">
+<title>&#32844;&#20301;&#35814;&#24773; - ITOffer</title>
+<link href="css/base.css?v=20260708d" type="text/css" rel="stylesheet">
+<link href="css/job.css?v=20260708d" type="text/css" rel="stylesheet">
 </head>
-<body>
+<body class="job-detail-page">
 <jsp:include page="../top.jsp"></jsp:include>
 <%
 Job job = (Job) request.getAttribute("job");
 Company company = (Company) request.getAttribute("company");
+String jobId = job == null ? "" : String.valueOf(job.getJobId());
+String companyId = company == null ? "" : String.valueOf(company.getCompanyId());
+String companyName = company == null || company.getCompanyName() == null ? "企业信息" : company.getCompanyName();
 %>
-<div class="tn-grid">
-  <div class="it-com-keyimg">
-    <div class="tn-widget-content">
-      <img src="recruit/images/<%=company == null ? "" : company.getCompanyPic()%>">
+
+<main class="boss-detail">
+  <section class="detail-hero">
+    <div class="detail-hero-inner">
+      <div class="detail-title-block">
+        <div class="detail-breadcrumb"><a href="index.jsp">&#32844;&#20301;&#39318;&#39029;</a> / &#32844;&#20301;&#35814;&#24773;</div>
+        <h1><%=job == null ? "" : job.getJobName()%></h1>
+        <div class="detail-meta">
+          <span><%=job == null ? "" : job.getJobArea()%></span>
+          <span>&#25307; <%=job == null ? "" : job.getJobHiringnum()%> &#20154;</span>
+          <span>&#25130;&#27490; <%=job == null ? "" : job.getJobEnddate()%></span>
+        </div>
+      </div>
+      <div class="detail-salary-block">
+        <strong><%=job == null ? "" : job.getJobSalary()%></strong>
+        <a class="detail-apply-btn" href="JobApplyServlet?type=apply&jobid=<%=jobId%>">&#31435;&#21363;&#25237;&#36882;</a>
+      </div>
     </div>
+  </section>
+
+  <div class="detail-layout">
+    <article class="detail-main">
+      <section class="detail-panel">
+        <h2>&#32844;&#20301;&#25551;&#36848;</h2>
+        <div class="job-description">
+          <%=job == null || job.getJobDesc() == null ? "暂无职位描述。" : job.getJobDesc()%>
+        </div>
+      </section>
+
+      <section class="detail-panel">
+        <h2>&#32844;&#20301;&#20142;&#28857;</h2>
+        <div class="detail-tags">
+          <span>IT&#23703;&#20301;</span>
+          <span>&#22312;&#32447;&#25237;&#36882;</span>
+          <span>&#20225;&#19994;&#35748;&#35777;</span>
+          <span>&#31616;&#21382;&#30452;&#36798;</span>
+        </div>
+      </section>
+    </article>
+
+    <aside class="detail-aside">
+      <section class="company-panel">
+        <div class="company-logo-large"><span>IT</span></div>
+        <h3><%=companyName%></h3>
+        <p><%=company == null ? "" : company.getCompanyType()%> · <%=company == null ? "" : company.getCompanySize()%></p>
+        <p><%=company == null ? "" : company.getCompanyArea()%></p>
+        <a href="CompanyViewServlet?type=select&id=<%=companyId%>" target="_blank">&#26597;&#30475;&#20844;&#21496;&#20027;&#39029;</a>
+      </section>
+
+      <section class="detail-panel quick-panel">
+        <h2>&#27714;&#32844;&#24037;&#20855;</h2>
+        <a href="ResumeBasicinfoServlet?type=select">&#23436;&#21892;&#25105;&#30340;&#31616;&#21382;</a>
+        <a href="applicant/jobApply.jsp">&#26597;&#30475;&#25237;&#36882;&#35760;&#24405;</a>
+        <a href="innovation.jsp">&#26234;&#33021;&#32844;&#20301;&#21305;&#37197;</a>
+      </section>
+    </aside>
   </div>
-</div>
-<div class="tn-grid">
-  <div class="tn-box-content">
-    <div class="it-main">
-      <div class="it-ctn-heading">
-        <div class="it-title-line">
-          <span class="it-hover-text"><a href="CompanyViewServlet?type=select&id=<%=company == null ? "" : company.getCompanyId()%>" target="_blank">查看公司信息</a></span>
-          <h3><%=job == null ? "" : job.getJobName()%></h3>
-        </div>
-      </div>
-      <div class="job">
-        <table class="it-table">
-          <tbody>
-            <tr>
-              <td class="it-table-title">招聘人数：</td>
-              <td class="tn-border-rb"><%=job == null ? "" : job.getJobHiringnum()%>人</td>
-              <td class="it-table-title">薪资：</td>
-              <td class="tn-border-rb"><%=job == null ? "" : job.getJobSalary()%></td>
-            </tr>
-            <tr>
-              <td class="it-table-title">工作地区：</td>
-              <td class="tn-border-rb"><%=job == null ? "" : job.getJobArea()%></td>
-              <td class="it-table-title">截止日期：</td>
-              <td class="tn-border-rb"><%=job == null ? "" : job.getJobEnddate()%></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="it-post-count">
-          <div class="it-com-apply">
-            <a href="JobApplyServlet?type=apply&jobid=<%=job == null ? "" : job.getJobId()%>" class="tn-button it-smallbutton-apply"></a>
-          </div>
-          <ul class="tn-text-note it-text-part">
-            <li class="jobli"><span class="tn-explain-icon"><span class="tn-icon it-icon-people"></span><span class="tn-icon-text">招聘人数 <span class="it-font-cor"><%=job == null ? "" : job.getJobHiringnum()%></span> 人</span></span></li>
-          </ul>
-        </div>
-        <div class="clear"></div>
-        <div class="it-requirements-title">
-          <h3 class="it-font-size">职位描述</h3>
-        </div>
-        <div class="it-post-text">
-          <p><%=job == null || job.getJobDesc() == null ? "" : job.getJobDesc()%></p>
-        </div>
-        <div class="btn_bot">
-          <a class="tn-button-secondary" href="CompanyViewServlet?type=select&id=<%=company == null ? "" : company.getCompanyId()%>" target="_blank">
-            <span style="color:#1faebc" class="tn-button-text">查看公司信息</span>
-          </a>
-          <a class="tn-button-secondary" href="JobApplyServlet?type=apply&jobid=<%=job == null ? "" : job.getJobId()%>">
-            <span class="tn-button-text">申请此职位</span>
-          </a>
-        </div>
-      </div>
-    </div>
-    <div class="job_right">
-      <div class="it-listbox">
-        <div class="it-listbox-header">
-          <h3 class="tn-helper-reset">职位分类</h3>
-        </div>
-        <div class="it-listbox-content">
-          <ul>
-            <li><span class="tn-icon"></span><a href="#">软件开发工程师</a></li>
-            <li><span class="tn-icon"></span><a href="#">.Net软件开发</a></li>
-            <li><span class="tn-icon"></span><a href="#">移动客户端开发</a></li>
-            <li><span class="tn-icon"></span><a href="#">Java软件开发</a></li>
-            <li><span class="tn-icon"></span><a href="#">IT运维工程师</a></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-    <div class="clear"></div>
-  </div>
-</div>
+</main>
+
 <jsp:include page="/foot.jsp"></jsp:include>
 </body>
 </html>

@@ -1,63 +1,28 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" errorPage="/error.jsp"%>
-<%
-String path = request.getContextPath();
-String basePath = request.getScheme() + "://"
-        + request.getServerName() + ":" + request.getServerPort()
-        + path + "/";
-%>
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html>
-<head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>ITOffer</title>
-<base href="<%=basePath%>">
-<link href="css/base.css" rel="stylesheet" type="text/css">
-<script type="text/javascript">
-if (window.top !== window.self) {
-    window.top.location = window.location.href;
-}
-</script>
-</head>
-<body>
-    <div class="head">
-        <div class="head_area">
-            <div class="head_nav">
-                <ul>
-                    <li><img src="images/nav_inc1.png" /><a href="index.jsp">首页</a></li>
-                    <li><img src="images/nav_inc2.png" /><a href="success.jsp">成功案例</a></li>
-                    <li><img src="images/nav_inc3.png" /><a href="about.jsp">关于锐聘</a></li>
-                </ul>
-            </div>
-            <div class="head_logo">
-                <img src="images/head_logo.png" />
-            </div>
-            <div class="head_user">
-                <%
-                    if (session.getAttribute("SESSION_APPLICANT") == null) {
-                %>
-                <a href="applicant_login.jsp" target="_parent"><span class="type1">登录</span></a>
-                <a href="applicant_register.jsp" target="_parent"><span class="type2">注册</span></a>
-                <%
-                    } else {
-                %>
-                <a href="ResumeBasicinfoServlet?type=select">${sessionScope.SESSION_APPLICANT.applicantEmail}</a>&nbsp;&nbsp;
-                <a href="ApplicantLogoutServlet">退出</a>
-                <%
-                    }
-                %>
-            </div>
-            <div class="clear"></div>
-        </div>
+<header class="boss-topbar">
+  <div class="boss-topbar-inner">
+    <a class="boss-brand" href="index.jsp">ITOffer</a>
+    <nav class="boss-nav">
+      <a href="index.jsp">&#39318;&#39029;</a>
+      <a href="index.jsp#campus-jobs">&#32844;&#20301;</a>
+      <a href="index.jsp#hot-companies">&#20844;&#21496;</a>
+      <a href="index.jsp#campus-showcase">&#26657;&#22253;</a>
+      <a href="innovation.jsp">&#26234;&#33021;&#25307;&#32856;</a>
+    </nav>
+    <div class="boss-user">
+      <%
+          if (session.getAttribute("SESSION_APPLICANT") == null) {
+      %>
+      <a href="applicant_login.jsp">&#30331;&#24405;</a>
+      <a href="applicant_register.jsp">&#27880;&#20876;</a>
+      <%
+          } else {
+      %>
+      <a href="ResumeBasicinfoServlet?type=select">${sessionScope.SESSION_APPLICANT.applicantEmail}</a>
+      <a href="ApplicantLogoutServlet">&#36864;&#20986;</a>
+      <%
+          }
+      %>
     </div>
-    <div class="top_main">
-        <div class="top_logo">
-            <img src="images/main_logo.png" />
-        </div>
-        <div class="top_instr">提供岗前培训的IT职位</div>
-        <div class="top_tel">
-            <img src="images/it-phone.png" />
-        </div>
-    </div>
-    <div class="clear"></div>
-</body>
-</html>
+  </div>
+</header>

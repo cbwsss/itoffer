@@ -94,7 +94,8 @@ public class CompanyServlet extends HttpServlet {
             if (pageNo == null || "".equals(pageNo)) {
                 pageNo = "1";
             }
-            CompanyPageBean pagination = new CompanyPageBean(2, Integer.parseInt(pageNo));
+            CompanyPageBean pagination = new CompanyPageBean(6, Integer.parseInt(pageNo));
+            pagination.setKeyword(request.getParameter("keyword"));
             request.setAttribute("pagination", pagination);
             request.getRequestDispatcher("include_companyList.jsp").include(request, response);
         }

@@ -70,7 +70,7 @@ public class UserDAO {
                 u.setUserState(rs.getInt(6));
                 list.add(u);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Failed to query user page list", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, connection);
@@ -93,7 +93,7 @@ public class UserDAO {
             if (rs.next()) {
                 recordCount = rs.getInt(1);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Failed to count user records", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);

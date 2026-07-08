@@ -34,7 +34,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
             telephone.focus();
             return false;
         } else if (!phonePattern.test(telephone.value)) {
-            alert("手机号格式不正确！");
+            alert("请输入11位中国大陆手机号，例如：13812345678。");
             telephone.focus();
             return false;
         }
@@ -135,7 +135,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
                             <table width="350" border="0" cellpadding="3" cellspacing="1" bgcolor="#EEEEEE">
                                 <tr>
                                     <td width="110" align="right" bgcolor="#F8F8F8">手机：</td>
-                                    <td bgcolor="#F8F8F8" align="left"><input type="text" id="telephone" name="telephone" value="${basicinfo.telephone}"><font style="color: red">*</font></td>
+                                    <td bgcolor="#F8F8F8" align="left"><input type="tel" id="telephone" name="telephone" value="${basicinfo.telephone}" maxlength="11" placeholder="请输入11位手机号，如13812345678"><font style="color: red">*</font></td>
                                 </tr>
                             </table>
                             <div class="he"></div>

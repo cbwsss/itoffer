@@ -16,7 +16,9 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet("/JobApplyServlet")
 public class JobApplyServlet extends HttpServlet {
@@ -35,12 +37,20 @@ public class JobApplyServlet extends HttpServlet {
 
         if ("apply".equals(type)) {
             String jobid = request.getParameter("jobid");
-            Applicant applicant = (Applicant) request.getSession().getAttribute("SESSION_APPLICANT");
+            Applicant applicant = getSessionApplicant(request);
+            if (applicant == null) {
+                response.sendRedirect("applicant_login.jsp");
+                return;
+            }
             JobApplyDAO dao = new JobApplyDAO();
             dao.save(jobid, applicant.getApplicantId());
             response.sendRedirect("JobApplyServlet?type=myapply");
         } else if ("myapply".equals(type)) {
-            Applicant applicant = (Applicant) request.getSession().getAttribute("SESSION_APPLICANT");
+            Applicant applicant = getSessionApplicant(request);
+            if (applicant == null) {
+                response.sendRedirect("applicant_login.jsp");
+                return;
+            }
             JobApplyDAO dao = new JobApplyDAO();
             List<JobApply> jobList = dao.getJobApplyList(applicant.getApplicantId());
             request.setAttribute("jobList", jobList);
@@ -77,6 +87,24 @@ public class JobApplyServlet extends HttpServlet {
             pageBean.setRecordCount(recordCount);
             pageBean.setPageData(applylist);
             mapper.writeValue(response.getWriter(), pageBean);
+        } else if ("updateState".equals(type)) {
+            response.setContentType("application/json;charset=UTF-8");
+            int applyId = parseInt(request.getParameter("applyId"), 0);
+            int applyState = parseInt(request.getParameter("applyState"), 0);
+
+            Map<String, Object> result = new HashMap<String, Object>();
+            if (applyId <= 0 || (applyState != 2 && applyState != 3)) {
+                result.put("success", false);
+                result.put("message", "参数错误");
+            } else {
+                JobApplyDAO dao = new JobApplyDAO();
+                boolean updated = dao.updateApplyState(applyId, applyState);
+                result.put("success", updated);
+                result.put("message", updated ? "操作成功" : "操作失败");
+            }
+
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.writeValue(response.getWriter(), result);
         }
     }
 
@@ -85,5 +113,10 @@ public class JobApplyServlet extends HttpServlet {
             return defaultValue;
         }
         return Integer.parseInt(value);
+    }
+
+    private Applicant getSessionApplicant(HttpServletRequest request) {
+        Object value = request.getSession().getAttribute("SESSION_APPLICANT");
+        return value instanceof Applicant ? (Applicant) value : null;
     }
 }

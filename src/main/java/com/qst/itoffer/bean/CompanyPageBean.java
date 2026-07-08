@@ -13,6 +13,7 @@ public class CompanyPageBean {
     private boolean hasNextPage;
     private boolean hasPreviousPage;
     private boolean homePage;
+    private String keyword;
 
     public CompanyPageBean() {
     }
@@ -43,7 +44,7 @@ public class CompanyPageBean {
 
     public int getTotalPages() {
         CompanyDAO dao = new CompanyDAO();
-        int recordCount = homePage ? dao.getHomeRecordCount() : dao.getRecordCount();
+        int recordCount = homePage ? dao.getHomeRecordCount(keyword) : dao.getRecordCount();
         totalPages = (recordCount + pageSize - 1) / pageSize;
         return totalPages;
     }
@@ -51,7 +52,7 @@ public class CompanyPageBean {
     public List<Company> getPageData() {
         CompanyDAO dao = new CompanyDAO();
         if (homePage) {
-            pageData = dao.getHomeCompanyPageList(pageNo, pageSize);
+            pageData = dao.getHomeCompanyPageList(pageNo, pageSize, keyword);
         } else {
             pageData = dao.getCompanyPageList(pageNo, pageSize);
         }
@@ -64,6 +65,14 @@ public class CompanyPageBean {
 
     public void setHomePage(boolean homePage) {
         this.homePage = homePage;
+    }
+
+    public String getKeyword() {
+        return keyword;
+    }
+
+    public void setKeyword(String keyword) {
+        this.keyword = keyword == null ? null : keyword.trim();
     }
 
     public boolean isHasNextPage() {

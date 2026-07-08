@@ -10,6 +10,11 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
 <title>职位申请查询列表</title>
 <base href="<%=basePath%>"/>
 <link href="css/manageadmin.css" rel="stylesheet" type="text/css" />
+<style type="text/css">
+.muted-action {
+    color: #888;
+}
+</style>
 <script src="js/Calendar6.js" type="text/javascript"></script>
 <script type="text/javascript" src="js/jquery-2.1.3.min.js"></script>
 <script type="text/javascript">
@@ -124,6 +129,68 @@ function htmlEscape(value) {
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
+}
+
+function renderTable(list) {
+    var html = "";
+    if (list.length == 0) {
+        html = "<tr height='50px'><td colspan='5'>没有匹配查询的数据</td></tr>";
+    }
+    for (var i = 0; i < list.length; i++) {
+        html += "<tr height='50px'>";
+        html += "<td>" + htmlEscape(list[i].applicant.resume.realName) + "</td>";
+        html += "<td>" + htmlEscape(list[i].job.jobName) + "</td>";
+        html += "<td>" + getApplyStateName(list[i].applyState) + "</td>";
+        html += "<td>" + formatDate(list[i].applyDate) + "</td>";
+        html += "<td>" + renderApplyActions(list[i]) + "</td>";
+        html += "</tr>";
+    }
+    $("#viewData").html(html);
+}
+
+function renderApplyActions(apply) {
+    var html = "";
+    if (apply.applyState == 1) {
+        html += "<a href='javascript:void(0)' class='tablelink' onclick='updateApplyState("
+                + apply.applyId + ", 2)'>申请审核</a>";
+    } else {
+        html += "<span class='muted-action'>已审核</span>";
+    }
+    html += " &nbsp;&nbsp;";
+    if (apply.applyState == 3) {
+        html += "<span class='muted-action'>已通知</span>";
+    } else {
+        html += "<a href='javascript:void(0)' class='tablelink' onclick='updateApplyState("
+                + apply.applyId + ", 3)'>面试通知</a>";
+    }
+    return html;
+}
+
+function updateApplyState(applyId, applyState) {
+    var message = applyState == 2 ? "确认审核该申请？" : "确认发送面试通知？";
+    if (!confirm(message)) {
+        return;
+    }
+    $.ajax({
+        url: "JobApplyServlet",
+        type: "post",
+        dataType: "json",
+        data: {
+            "type": "updateState",
+            "applyId": applyId,
+            "applyState": applyState
+        },
+        success: function(result) {
+            if (result && result.success) {
+                query(currentPageNo);
+                return;
+            }
+            alert(result && result.message ? result.message : "操作失败");
+        },
+        error: function() {
+            alert("操作失败，请稍后重试");
+        }
+    });
 }
 </script>
 </head>

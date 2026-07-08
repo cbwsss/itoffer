@@ -2,6 +2,7 @@ package com.qst.itoffer.dao;
 
 import com.qst.itoffer.bean.ResumeBasicinfo;
 import com.qst.itoffer.util.DBUtil;
+import com.qst.itoffer.util.TextEncodingUtil;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -26,7 +27,7 @@ public class ResumeDAO {
             if (rs.next()) {
                 recordCount = rs.getInt(1);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
@@ -54,15 +55,15 @@ public class ResumeDAO {
             while (rs.next()) {
                 ResumeBasicinfo resume = new ResumeBasicinfo();
                 resume.setBasicinfoId(rs.getInt("basicinfo_id"));
-                resume.setRealName(rs.getString("realname"));
+                resume.setRealName(TextEncodingUtil.fixMojibake(rs.getString("realname")));
                 resume.setTelephone(rs.getString("telephone"));
                 resume.setEmail(rs.getString("email"));
-                resume.setJobExperience(rs.getString("job_experience"));
-                resume.setJobIntension(rs.getString("job_intension"));
+                resume.setJobExperience(TextEncodingUtil.normalizeJobExperience(rs.getString("job_experience")));
+                resume.setJobIntension(TextEncodingUtil.fixMojibake(rs.getString("job_intension")));
                 resume.setResumeState(rs.getInt("resume_state"));
                 list.add(resume);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, connection);
@@ -84,14 +85,14 @@ public class ResumeDAO {
             if (rs.next()) {
                 resume.setBasicinfoId(rs.getInt("basicinfo_id"));
                 resume.setBirthday(rs.getDate("birthday"));
-                resume.setCurrentLoc(rs.getString("current_loc"));
+                resume.setCurrentLoc(TextEncodingUtil.fixMojibake(rs.getString("current_loc")));
                 resume.setEmail(rs.getString("email"));
-                resume.setGender(rs.getString("gender"));
+                resume.setGender(TextEncodingUtil.normalizeGender(rs.getString("gender")));
                 resume.setHeadShot(rs.getString("head_shot"));
-                resume.setJobExperience(rs.getString("job_experience"));
-                resume.setJobIntension(rs.getString("job_intension"));
-                resume.setRealName(rs.getString("realname"));
-                resume.setResidentLoc(rs.getString("resident_loc"));
+                resume.setJobExperience(TextEncodingUtil.normalizeJobExperience(rs.getString("job_experience")));
+                resume.setJobIntension(TextEncodingUtil.fixMojibake(rs.getString("job_intension")));
+                resume.setRealName(TextEncodingUtil.fixMojibake(rs.getString("realname")));
+                resume.setResidentLoc(TextEncodingUtil.fixMojibake(rs.getString("resident_loc")));
                 resume.setTelephone(rs.getString("telephone"));
                 resume.setResumeState(rs.getInt("resume_state"));
             }
@@ -117,14 +118,14 @@ public class ResumeDAO {
             if (rs.next()) {
                 resume.setBasicinfoId(rs.getInt("basicinfo_id"));
                 resume.setBirthday(rs.getDate("birthday"));
-                resume.setCurrentLoc(rs.getString("current_loc"));
+                resume.setCurrentLoc(TextEncodingUtil.fixMojibake(rs.getString("current_loc")));
                 resume.setEmail(rs.getString("email"));
-                resume.setGender(rs.getString("gender"));
+                resume.setGender(TextEncodingUtil.normalizeGender(rs.getString("gender")));
                 resume.setHeadShot(rs.getString("head_shot"));
-                resume.setJobExperience(rs.getString("job_experience"));
-                resume.setJobIntension(rs.getString("job_intension"));
-                resume.setRealName(rs.getString("realname"));
-                resume.setResidentLoc(rs.getString("resident_loc"));
+                resume.setJobExperience(TextEncodingUtil.normalizeJobExperience(rs.getString("job_experience")));
+                resume.setJobIntension(TextEncodingUtil.fixMojibake(rs.getString("job_intension")));
+                resume.setRealName(TextEncodingUtil.fixMojibake(rs.getString("realname")));
+                resume.setResidentLoc(TextEncodingUtil.fixMojibake(rs.getString("resident_loc")));
                 resume.setTelephone(rs.getString("telephone"));
                 resume.setResumeState(rs.getInt("resume_state"));
             }
