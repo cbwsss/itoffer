@@ -46,7 +46,7 @@ int percent = completed * 20;
   <div class="it-aside-fixed">
     <div id="resumeSavePreview">
       <div class="it-comment-btn">
-        <a id="reviewResume" class="tn-button tn-corner-all tn-button-text-only tn-button-preview" href="#" plugin="dialog">
+        <a id="reviewResume" class="tn-button tn-corner-all tn-button-text-only tn-button-preview" href="ResumeBasicinfoServlet?type=preview" target="_parent" plugin="dialog">
           <span class="tn-button-text">简历预览</span>
         </a>
         <a id="saveResume" class="tn-button tn-corner-all tn-button-text-only tn-button-save" href="javascript:;">

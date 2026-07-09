@@ -84,6 +84,17 @@ public class UserServlet extends HttpServlet {
             User user = dao.selectById(uid);
             request.setAttribute("user", user);
             request.getRequestDispatcher("manage/userUpdate.jsp").forward(request, response);
+        }else if("update".equals(type)){
+            User user = new User();
+            user.setUserId(parseInt(request.getParameter("userId"), 0));
+            user.setUserRealname(request.getParameter("userRealname"));
+            user.setUserEmail(request.getParameter("userEmail"));
+            user.setUserRole(parseInt(request.getParameter("userRole"), 1));
+            user.setUserState(parseInt(request.getParameter("userState"), 1));
+            user.setUserCompanyId(parseInt(request.getParameter("userCompanyId"), 0));
+            UserDAO dao = new UserDAO();
+            dao.update(user);
+            response.sendRedirect("manage/userList.jsp");
         }else if("deleteSelect".equals(type)){
             int uid = Integer.parseInt(request.getParameter("userId"));
             UserDAO dao = new UserDAO();
@@ -145,6 +156,17 @@ public class UserServlet extends HttpServlet {
     private User getSessionUser(HttpSession session) {
         Object value = session.getAttribute("SESSION_USER");
         return value instanceof User ? (User) value : null;
+    }
+
+    private int parseInt(String value, int defaultValue) {
+        if (value == null || value.trim().length() == 0) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 
     @SuppressWarnings("unchecked")

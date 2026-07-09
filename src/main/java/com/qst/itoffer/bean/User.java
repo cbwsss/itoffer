@@ -8,6 +8,7 @@ public class User {
     private String userEmail;
     private int userRole;
     private int userState;
+    private int userCompanyId;
     public User(){
     }
 
@@ -88,5 +89,13 @@ public class User {
 
     public void setUserState(int userState) {
         this.userState = userState;
+    }
+
+    public int getUserCompanyId() {
+        return userCompanyId;
+    }
+
+    public void setUserCompanyId(int userCompanyId) {
+        this.userCompanyId = userCompanyId;
     }
 }

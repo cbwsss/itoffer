@@ -4,6 +4,7 @@ import com.qst.itoffer.bean.ResumeAttachment;
 import com.qst.itoffer.bean.ResumeEducation;
 import com.qst.itoffer.bean.ResumeProject;
 import com.qst.itoffer.util.DBUtil;
+import com.qst.itoffer.util.TextEncodingUtil;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -23,10 +24,10 @@ public class ResumeExtraDAO {
         try {
             pstmt = conn.prepareStatement(sql);
             pstmt.setInt(1, education.getBasicinfoId());
-            pstmt.setString(2, education.getSchool());
-            pstmt.setString(3, education.getStudyTime());
-            pstmt.setString(4, education.getDegree());
-            pstmt.setString(5, education.getMajor());
+            pstmt.setString(2, TextEncodingUtil.fixMojibake(education.getSchool()));
+            pstmt.setString(3, TextEncodingUtil.fixMojibake(education.getStudyTime()));
+            pstmt.setString(4, TextEncodingUtil.fixMojibake(education.getDegree()));
+            pstmt.setString(5, TextEncodingUtil.fixMojibake(education.getMajor()));
             pstmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -50,10 +51,10 @@ public class ResumeExtraDAO {
                 ResumeEducation education = new ResumeEducation();
                 education.setId(rs.getInt("id"));
                 education.setBasicinfoId(rs.getInt("basicinfo_id"));
-                education.setSchool(rs.getString("school"));
-                education.setStudyTime(rs.getString("study_time"));
-                education.setDegree(rs.getString("degree"));
-                education.setMajor(rs.getString("major"));
+                education.setSchool(TextEncodingUtil.fixMojibake(rs.getString("school")));
+                education.setStudyTime(TextEncodingUtil.fixMojibake(rs.getString("study_time")));
+                education.setDegree(TextEncodingUtil.fixMojibake(rs.getString("degree")));
+                education.setMajor(TextEncodingUtil.fixMojibake(rs.getString("major")));
                 list.add(education);
             }
         } catch (SQLException e) {
@@ -64,6 +65,11 @@ public class ResumeExtraDAO {
         return list;
     }
 
+    public void deleteEducation(int id, int basicinfoId) {
+        ensureTables();
+        deleteById("tb_resume_education", id, basicinfoId);
+    }
+
     public void saveProject(ResumeProject project) {
         ensureTables();
         Connection conn = DBUtil.getConnection();
@@ -72,9 +78,9 @@ public class ResumeExtraDAO {
         try {
             pstmt = conn.prepareStatement(sql);
             pstmt.setInt(1, project.getBasicinfoId());
-            pstmt.setString(2, project.getProjectName());
-            pstmt.setString(3, project.getProjectTime());
-            pstmt.setString(4, project.getPosition());
+            pstmt.setString(2, TextEncodingUtil.fixMojibake(project.getProjectName()));
+            pstmt.setString(3, TextEncodingUtil.fixMojibake(project.getProjectTime()));
+            pstmt.setString(4, TextEncodingUtil.fixMojibake(project.getPosition()));
             pstmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -98,9 +104,9 @@ public class ResumeExtraDAO {
                 ResumeProject project = new ResumeProject();
                 project.setId(rs.getInt("id"));
                 project.setBasicinfoId(rs.getInt("basicinfo_id"));
-                project.setProjectName(rs.getString("project_name"));
-                project.setProjectTime(rs.getString("project_time"));
-                project.setPosition(rs.getString("position"));
+                project.setProjectName(TextEncodingUtil.fixMojibake(rs.getString("project_name")));
+                project.setProjectTime(TextEncodingUtil.fixMojibake(rs.getString("project_time")));
+                project.setPosition(TextEncodingUtil.fixMojibake(rs.getString("position")));
                 list.add(project);
             }
         } catch (SQLException e) {
@@ -111,6 +117,11 @@ public class ResumeExtraDAO {
         return list;
     }
 
+    public void deleteProject(int id, int basicinfoId) {
+        ensureTables();
+        deleteById("tb_resume_project", id, basicinfoId);
+    }
+
     public void saveAttachment(ResumeAttachment attachment) {
         ensureTables();
         Connection conn = DBUtil.getConnection();
@@ -119,7 +130,7 @@ public class ResumeExtraDAO {
         try {
             pstmt = conn.prepareStatement(sql);
             pstmt.setInt(1, attachment.getBasicinfoId());
-            pstmt.setString(2, attachment.getFileName());
+            pstmt.setString(2, TextEncodingUtil.fixMojibake(attachment.getFileName()));
             pstmt.setString(3, attachment.getFilePath());
             pstmt.executeUpdate();
         } catch (SQLException e) {
@@ -144,7 +155,7 @@ public class ResumeExtraDAO {
                 ResumeAttachment attachment = new ResumeAttachment();
                 attachment.setId(rs.getInt("id"));
                 attachment.setBasicinfoId(rs.getInt("basicinfo_id"));
-                attachment.setFileName(rs.getString("file_name"));
+                attachment.setFileName(TextEncodingUtil.fixMojibake(rs.getString("file_name")));
                 attachment.setFilePath(rs.getString("file_path"));
                 list.add(attachment);
             }
@@ -154,6 +165,50 @@ public class ResumeExtraDAO {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
         return list;
+    }
+
+    public String selectAttachmentFilePath(int id, int basicinfoId) {
+        ensureTables();
+        String filePath = null;
+        Connection conn = DBUtil.getConnection();
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+        String sql = "SELECT file_path FROM tb_resume_attachment WHERE id=? AND basicinfo_id=?";
+        try {
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, id);
+            pstmt.setInt(2, basicinfoId);
+            rs = pstmt.executeQuery();
+            if (rs.next()) {
+                filePath = rs.getString("file_path");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.closeJDBC(rs, pstmt, conn);
+        }
+        return filePath;
+    }
+
+    public void deleteAttachment(int id, int basicinfoId) {
+        ensureTables();
+        deleteById("tb_resume_attachment", id, basicinfoId);
+    }
+
+    private void deleteById(String tableName, int id, int basicinfoId) {
+        Connection conn = DBUtil.getConnection();
+        PreparedStatement pstmt = null;
+        String sql = "DELETE FROM " + tableName + " WHERE id=? AND basicinfo_id=?";
+        try {
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, id);
+            pstmt.setInt(2, basicinfoId);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.closeJDBC(null, pstmt, conn);
+        }
     }
 
     private void ensureTables() {

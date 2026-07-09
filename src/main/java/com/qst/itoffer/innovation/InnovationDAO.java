@@ -16,6 +16,10 @@ import java.util.List;
 public class InnovationDAO {
 
     public List<Job> selectOpenJobs() {
+        return selectOpenJobs(null);
+    }
+
+    public List<Job> selectOpenJobs(Integer companyId) {
         List<Job> jobs = new ArrayList<Job>();
         Connection conn = DBUtil.getConnection();
         if (conn == null) {
@@ -30,8 +34,12 @@ public class InnovationDAO {
                     + "FROM tb_job j "
                     + "INNER JOIN tb_company c ON j.company_id = c.company_id "
                     + "WHERE j.job_state = 1 "
+                    + (companyId != null && companyId.intValue() > 0 ? "AND j.company_id = ? " : "")
                     + "ORDER BY j.job_endtime DESC";
             pstmt = conn.prepareStatement(sql);
+            if (companyId != null && companyId.intValue() > 0) {
+                pstmt.setInt(1, companyId.intValue());
+            }
             rs = pstmt.executeQuery();
             while (rs.next()) {
                 jobs.add(readJob(rs));
@@ -186,6 +194,10 @@ public class InnovationDAO {
     }
 
     public DashboardStats selectDashboardStats() {
+        return selectDashboardStats(null);
+    }
+
+    public DashboardStats selectDashboardStats(Integer companyId) {
         DashboardStats stats = new DashboardStats();
         Connection conn = DBUtil.getConnection();
         if (conn == null) {
@@ -193,17 +205,38 @@ public class InnovationDAO {
         }
 
         try {
-            stats.setJobCount(count(conn, "tb_job"));
-            stats.setResumeCount(count(conn, "tb_resume_basicinfo"));
-            stats.setApplicationCount(count(conn, "tb_jobapply"));
-            stats.setCompanyCount(count(conn, "tb_company"));
-            stats.setTopJobs(topItems(conn,
-                    "SELECT j.job_name name, COUNT(a.apply_id) value "
-                            + "FROM tb_job j LEFT JOIN tb_jobapply a ON j.job_id = a.job_id "
-                            + "GROUP BY j.job_id, j.job_name ORDER BY value DESC LIMIT 8"));
-            stats.setTopAreas(topItems(conn,
-                    "SELECT IFNULL(NULLIF(job_area, ''), 'unknown') name, COUNT(*) value "
-                            + "FROM tb_job GROUP BY job_area ORDER BY value DESC LIMIT 8"));
+            if (companyId != null && companyId.intValue() > 0) {
+                stats.setJobCount(countByCompany(conn, "SELECT COUNT(*) FROM tb_job WHERE company_id = ?", companyId));
+                stats.setResumeCount(countByCompany(conn,
+                        "SELECT COUNT(DISTINCT applicant_id) FROM tb_jobapply a "
+                                + "INNER JOIN tb_job j ON a.job_id = j.job_id WHERE j.company_id = ?",
+                        companyId));
+                stats.setApplicationCount(countByCompany(conn,
+                        "SELECT COUNT(*) FROM tb_jobapply a INNER JOIN tb_job j ON a.job_id = j.job_id WHERE j.company_id = ?",
+                        companyId));
+                stats.setCompanyCount(1);
+                stats.setTopJobs(topItems(conn,
+                        "SELECT j.job_name name, COUNT(a.apply_id) value "
+                                + "FROM tb_job j LEFT JOIN tb_jobapply a ON j.job_id = a.job_id "
+                                + "WHERE j.company_id = ? GROUP BY j.job_id, j.job_name ORDER BY value DESC LIMIT 8",
+                        companyId));
+                stats.setTopAreas(topItems(conn,
+                        "SELECT IFNULL(NULLIF(job_area, ''), 'unknown') name, COUNT(*) value "
+                                + "FROM tb_job WHERE company_id = ? GROUP BY job_area ORDER BY value DESC LIMIT 8",
+                        companyId));
+            } else {
+                stats.setJobCount(count(conn, "tb_job"));
+                stats.setResumeCount(count(conn, "tb_resume_basicinfo"));
+                stats.setApplicationCount(count(conn, "tb_jobapply"));
+                stats.setCompanyCount(count(conn, "tb_company"));
+                stats.setTopJobs(topItems(conn,
+                        "SELECT j.job_name name, COUNT(a.apply_id) value "
+                                + "FROM tb_job j LEFT JOIN tb_jobapply a ON j.job_id = a.job_id "
+                                + "GROUP BY j.job_id, j.job_name ORDER BY value DESC LIMIT 8"));
+                stats.setTopAreas(topItems(conn,
+                        "SELECT IFNULL(NULLIF(job_area, ''), 'unknown') name, COUNT(*) value "
+                                + "FROM tb_job GROUP BY job_area ORDER BY value DESC LIMIT 8"));
+            }
         } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
         } finally {
@@ -213,6 +246,10 @@ public class InnovationDAO {
     }
 
     public List<ResumeBasicinfo> selectAllResumes() {
+        return selectAllResumes(null);
+    }
+
+    public List<ResumeBasicinfo> selectAllResumes(Integer companyId) {
         List<ResumeBasicinfo> resumes = new ArrayList<ResumeBasicinfo>();
         Connection conn = DBUtil.getConnection();
         if (conn == null) {
@@ -222,7 +259,17 @@ public class InnovationDAO {
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         try {
-            pstmt = conn.prepareStatement("SELECT * FROM tb_resume_basicinfo");
+            String sql = "SELECT * FROM tb_resume_basicinfo";
+            if (companyId != null && companyId.intValue() > 0) {
+                sql = "SELECT DISTINCT r.* FROM tb_resume_basicinfo r "
+                        + "INNER JOIN tb_jobapply a ON r.applicant_id = a.applicant_id "
+                        + "INNER JOIN tb_job j ON a.job_id = j.job_id "
+                        + "WHERE j.company_id = ?";
+            }
+            pstmt = conn.prepareStatement(sql);
+            if (companyId != null && companyId.intValue() > 0) {
+                pstmt.setInt(1, companyId.intValue());
+            }
             rs = pstmt.executeQuery();
             while (rs.next()) {
                 resumes.add(readResume(rs));
@@ -247,12 +294,32 @@ public class InnovationDAO {
         }
     }
 
+    private int countByCompany(Connection conn, String sql, Integer companyId) throws SQLException {
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+        try {
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, companyId.intValue());
+            rs = pstmt.executeQuery();
+            return rs.next() ? rs.getInt(1) : 0;
+        } finally {
+            DBUtil.closeJDBC(rs, pstmt, null);
+        }
+    }
+
     private List<TopItem> topItems(Connection conn, String sql) throws SQLException {
+        return topItems(conn, sql, null);
+    }
+
+    private List<TopItem> topItems(Connection conn, String sql, Integer companyId) throws SQLException {
         List<TopItem> items = new ArrayList<TopItem>();
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         try {
             pstmt = conn.prepareStatement(sql);
+            if (companyId != null && companyId.intValue() > 0) {
+                pstmt.setInt(1, companyId.intValue());
+            }
             rs = pstmt.executeQuery();
             while (rs.next()) {
                 items.add(new TopItem(rs.getString("name"), rs.getInt("value")));

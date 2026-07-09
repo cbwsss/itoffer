@@ -12,7 +12,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
 <title>我的简历 - ITOffer</title>
 <base href="<%=basePath%>">
 <link href="css/base.css?v=20260708f" type="text/css" rel="stylesheet">
-<link href="css/resume.css?v=20260708f" type="text/css" rel="stylesheet">
+<link href="css/resume.css?v=20260709a" type="text/css" rel="stylesheet">
 </head>
 <body class="account-page resume-page">
 <jsp:include page="../top.jsp"></jsp:include>
@@ -27,7 +27,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
     </div>
     <div class="hero-actions">
       <a class="outline-btn" href="JobApplyServlet?type=myapply">查看申请</a>
-      <a class="primary-btn" href="applicant/resumeView.html" target="_blank">预览简历</a>
+      <a class="primary-btn" href="ResumeBasicinfoServlet?type=preview" target="_blank">预览简历</a>
     </div>
   </section>
 
@@ -93,13 +93,15 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
           </div>
           <a class="text-action" href="applicant/resumeEducationAdd.jsp">添加</a>
         </div>
-        <div class="modern-table">
+        <div class="modern-table education-table">
           <div class="table-row table-header">
             <span>毕业院校</span><span>就读时间</span><span>学历</span><span>专业</span>
+            <span>操作</span>
           </div>
           <c:forEach items="${requestScope.educationList}" var="edu">
             <div class="table-row">
               <span>${edu.school}</span><span>${edu.studyTime}</span><span>${edu.degree}</span><span>${edu.major}</span>
+              <span><a class="row-delete" href="ResumeExtraServlet?type=deleteEducation&id=${edu.id}" onclick="return confirm('确定删除这条教育经历吗？');">删除</a></span>
             </div>
           </c:forEach>
         </div>
@@ -113,13 +115,15 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
           </div>
           <a class="text-action" href="applicant/resumeProjectAdd.jsp">添加</a>
         </div>
-        <div class="modern-table three-col">
+        <div class="modern-table project-table">
           <div class="table-row table-header">
             <span>项目名称</span><span>参与时间</span><span>担任职位</span>
+            <span>操作</span>
           </div>
           <c:forEach items="${requestScope.projectList}" var="project">
             <div class="table-row">
               <span>${project.projectName}</span><span>${project.projectTime}</span><span>${project.position}</span>
+              <span><a class="row-delete" href="ResumeExtraServlet?type=deleteProject&id=${project.id}" onclick="return confirm('确定删除这条项目经验吗？');">删除</a></span>
             </div>
           </c:forEach>
         </div>
@@ -140,7 +144,10 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
           <c:otherwise>
             <div class="attachment-list">
               <c:forEach items="${requestScope.attachmentList}" var="attachment">
-                <a href="${attachment.filePath}" target="_blank">${attachment.fileName}</a>
+                <span class="attachment-item">
+                  <a href="${attachment.filePath}" target="_blank">${attachment.fileName}</a>
+                  <a class="row-delete" href="ResumeExtraServlet?type=deleteAttachment&id=${attachment.id}" onclick="return confirm('确定删除这个附件吗？');">删除</a>
+                </span>
               </c:forEach>
             </div>
           </c:otherwise>
@@ -157,7 +164,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
       </div>
       <div class="side-card">
         <h2>求职工具</h2>
-        <a href="applicant/resumeView.html" target="_blank">简历预览</a>
+        <a href="ResumeBasicinfoServlet?type=preview" target="_blank">简历预览</a>
         <a href="JobApplyServlet?type=myapply">投递记录</a>
         <a href="innovation.jsp">智能招聘</a>
       </div>

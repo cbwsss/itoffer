@@ -4,6 +4,7 @@ import com.qst.itoffer.bean.ResumeAttachment;
 import com.qst.itoffer.bean.ResumeEducation;
 import com.qst.itoffer.bean.ResumeProject;
 import com.qst.itoffer.dao.ResumeExtraDAO;
+import com.qst.itoffer.util.TextEncodingUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.MultipartConfig;
@@ -41,17 +42,17 @@ public class ResumeExtraServlet extends HttpServlet {
         if ("addEducation".equals(type)) {
             ResumeEducation education = new ResumeEducation();
             education.setBasicinfoId(basicinfoId);
-            education.setSchool(request.getParameter("school"));
-            education.setStudyTime(request.getParameter("studyTime"));
-            education.setDegree(request.getParameter("degree"));
-            education.setMajor(request.getParameter("major"));
+            education.setSchool(TextEncodingUtil.fixMojibake(request.getParameter("school")));
+            education.setStudyTime(TextEncodingUtil.fixMojibake(request.getParameter("studyTime")));
+            education.setDegree(TextEncodingUtil.fixMojibake(request.getParameter("degree")));
+            education.setMajor(TextEncodingUtil.fixMojibake(request.getParameter("major")));
             dao.saveEducation(education);
         } else if ("addProject".equals(type)) {
             ResumeProject project = new ResumeProject();
             project.setBasicinfoId(basicinfoId);
-            project.setProjectName(request.getParameter("projectName"));
-            project.setProjectTime(request.getParameter("projectTime"));
-            project.setPosition(request.getParameter("position"));
+            project.setProjectName(TextEncodingUtil.fixMojibake(request.getParameter("projectName")));
+            project.setProjectTime(TextEncodingUtil.fixMojibake(request.getParameter("projectTime")));
+            project.setPosition(TextEncodingUtil.fixMojibake(request.getParameter("position")));
             dao.saveProject(project);
         } else if ("addAttachment".equals(type)) {
             Part part = request.getPart("resumeFile");
@@ -68,12 +69,43 @@ public class ResumeExtraServlet extends HttpServlet {
 
                 ResumeAttachment attachment = new ResumeAttachment();
                 attachment.setBasicinfoId(basicinfoId);
-                attachment.setFileName(submittedFileName);
+                attachment.setFileName(TextEncodingUtil.fixMojibake(submittedFileName));
                 attachment.setFilePath("upload/resumeAttachment/" + fileName);
                 dao.saveAttachment(attachment);
             }
+        } else if ("deleteEducation".equals(type)) {
+            dao.deleteEducation(parseId(request.getParameter("id")), basicinfoId);
+        } else if ("deleteProject".equals(type)) {
+            dao.deleteProject(parseId(request.getParameter("id")), basicinfoId);
+        } else if ("deleteAttachment".equals(type)) {
+            int id = parseId(request.getParameter("id"));
+            String filePath = dao.selectAttachmentFilePath(id, basicinfoId);
+            dao.deleteAttachment(id, basicinfoId);
+            deleteUploadedFile(filePath);
         }
 
         response.sendRedirect("ResumeBasicinfoServlet?type=select");
+    }
+
+    private int parseId(String value) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private void deleteUploadedFile(String filePath) {
+        if (filePath == null || filePath.indexOf("..") >= 0) {
+            return;
+        }
+        String realPath = getServletContext().getRealPath("/" + filePath);
+        if (realPath == null) {
+            return;
+        }
+        File file = new File(realPath);
+        if (file.isFile()) {
+            file.delete();
+        }
     }
 }

@@ -12,7 +12,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
 <title>我的申请 - ITOffer</title>
 <base href="<%=basePath%>">
 <link href="css/base.css?v=20260708f" rel="stylesheet" type="text/css">
-<link href="css/myapplys.css?v=20260708f" rel="stylesheet" type="text/css">
+<link href="css/myapplys.css?v=20260709a" rel="stylesheet" type="text/css">
 </head>
 <body class="account-page apply-page">
 <jsp:include page="../top.jsp"></jsp:include>

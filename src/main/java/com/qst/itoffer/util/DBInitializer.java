@@ -26,9 +26,11 @@ public class DBInitializer {
         try {
             createDatabaseIfNeeded(databaseName);
             if (hasTables(databaseName)) {
+                ensureBackOfficeDemoData(databaseName);
                 return;
             }
             runInitSql();
+            ensureBackOfficeDemoData(databaseName);
         } catch (Exception e) {
             DBUtil.logException("Failed to initialize database", e);
         }
@@ -75,6 +77,67 @@ public class DBInitializer {
                     }
                 }
             }
+        }
+    }
+
+    private static void ensureBackOfficeDemoData(String databaseName) throws SQLException {
+        try (Connection conn = DBUtil.getConnection()) {
+            if (conn == null) {
+                throw new SQLException("Database connection is null");
+            }
+            ensureUserCompanyColumn(conn, databaseName);
+            deleteObsoleteBackOfficeUsers(conn);
+            upsertBackOfficeUser(conn, 1, "admin", "123456", "系统管理员", "admin@itoffer.local", 3, 1, 0);
+            upsertBackOfficeUser(conn, 2, "hr_star", "123456", "星澜HR", "hr.star@itoffer.local", 2, 1, 101);
+            upsertBackOfficeUser(conn, 3, "hr_bank", "123456", "银行HR", "hr.bank@itoffer.local", 2, 1, 103);
+            upsertBackOfficeUser(conn, 4, "operator", "123456", "运营专员", "operator@itoffer.local", 1, 1, 0);
+            upsertBackOfficeUser(conn, 5, "disabled", "123456", "禁用账号", "disabled@itoffer.local", 1, 0, 0);
+        }
+    }
+
+    private static void deleteObsoleteBackOfficeUsers(Connection conn) throws SQLException {
+        String sql = "DELETE FROM tb_users WHERE USER_LOGNAME IN "
+                + "('demo_admin','demo_hr_01','demo_hr_02','demo_operator','demo_disabled')";
+        try (Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate(sql);
+        }
+    }
+
+    private static void ensureUserCompanyColumn(Connection conn, String databaseName) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM information_schema.columns "
+                + "WHERE table_schema = ? AND table_name = 'tb_users' AND column_name = 'USER_COMPANY_ID'";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, databaseName);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next() && rs.getInt(1) > 0) {
+                    return;
+                }
+            }
+        }
+        try (Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate("ALTER TABLE tb_users ADD COLUMN USER_COMPANY_ID INT NOT NULL DEFAULT 0");
+        }
+    }
+
+    private static void upsertBackOfficeUser(Connection conn, int userId, String logname, String password,
+                                            String realname, String email, int role, int state, int companyId)
+            throws SQLException {
+        String sql = "INSERT INTO tb_users "
+                + "(USER_ID, USER_LOGNAME, USER_PWD, USER_REALNAME, USER_EMAIL, USER_ROLE, USER_STATE, USER_COMPANY_ID) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+                + "ON DUPLICATE KEY UPDATE USER_LOGNAME = VALUES(USER_LOGNAME), USER_PWD = VALUES(USER_PWD), "
+                + "USER_REALNAME = VALUES(USER_REALNAME), USER_EMAIL = VALUES(USER_EMAIL), "
+                + "USER_ROLE = VALUES(USER_ROLE), USER_STATE = VALUES(USER_STATE), USER_COMPANY_ID = VALUES(USER_COMPANY_ID)";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, userId);
+            pstmt.setString(2, logname);
+            pstmt.setString(3, password);
+            pstmt.setString(4, realname);
+            pstmt.setString(5, email);
+            pstmt.setInt(6, role);
+            pstmt.setInt(7, state);
+            pstmt.setInt(8, companyId);
+            pstmt.executeUpdate();
         }
     }
 

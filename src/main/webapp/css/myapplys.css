@@ -145,8 +145,26 @@ UNUSED.it-page-results .tn-pagination-simple .tn-page-results,.it-page-results .
   min-height: 100vh;
 }
 
-.account-page a {
+.account-shell a {
   color: inherit;
+}
+
+.account-page .boss-brand {
+  color: #00c9c2;
+}
+
+.account-page .boss-brand:hover {
+  color: #00e1d9;
+}
+
+.account-page .boss-nav a,
+.account-page .boss-user a {
+  color: #fff;
+}
+
+.account-page .boss-nav a:hover,
+.account-page .boss-user a:hover {
+  color: #00d0c7;
 }
 
 .account-shell {
@@ -223,12 +241,15 @@ UNUSED.it-page-results .tn-pagination-simple .tn-page-results,.it-page-results .
   transform: translateY(-1px);
 }
 
+.hero-actions .outline-btn,
+.hero-actions .outline-btn:visited,
 .outline-btn {
   color: #00a9a5;
   background: #fff;
   border: 1px solid rgba(0, 190, 184, .32);
 }
 
+.hero-actions .outline-btn:hover,
 .outline-btn:hover {
   color: #008d89;
   border-color: #00beb8;

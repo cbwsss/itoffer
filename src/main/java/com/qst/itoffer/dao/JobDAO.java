@@ -14,8 +14,15 @@ import java.util.List;
 public class JobDAO {
 
     public List<Job> selectAll() {
+        return selectAll(0);
+    }
+
+    public List<Job> selectAll(int companyId) {
         List<Job> list = new ArrayList<Job>();
         Connection conn = DBUtil.getConnection();
+        if (conn == null) {
+            return list;
+        }
         PreparedStatement pstmt = null;
         PreparedStatement pstmt2 = null;
         ResultSet rs = null;
@@ -23,8 +30,12 @@ public class JobDAO {
         try {
             String sql = "SELECT tb_job.*,company_name "
                     + "FROM tb_job "
-                    + "INNER JOIN tb_company ON tb_job.company_id = tb_company.company_id";
+                    + "INNER JOIN tb_company ON tb_job.company_id = tb_company.company_id "
+                    + (companyId > 0 ? "WHERE tb_job.company_id = ?" : "");
             pstmt = conn.prepareStatement(sql);
+            if (companyId > 0) {
+                pstmt.setInt(1, companyId);
+            }
             rs = pstmt.executeQuery();
             while (rs.next()) {
                 Job job = new Job();
@@ -72,6 +83,9 @@ public class JobDAO {
     public List<Job> query(int companyId, String jobName) {
         List<Job> list = new ArrayList<Job>();
         Connection conn = DBUtil.getConnection();
+        if (conn == null) {
+            return list;
+        }
         PreparedStatement pstmt = null;
         PreparedStatement pstmt2 = null;
         ResultSet rs = null;
@@ -145,6 +159,9 @@ public class JobDAO {
     public List<Job> selectJobNameByCompany(int companyID) {
         List<Job> list = new ArrayList<Job>();
         Connection conn = DBUtil.getConnection();
+        if (conn == null) {
+            return list;
+        }
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         try {
@@ -174,6 +191,9 @@ public class JobDAO {
     public List<Job> getJobListByCompanyID(String companyID) {
         List<Job> list = new ArrayList<Job>();
         Connection conn = DBUtil.getConnection();
+        if (conn == null) {
+            return list;
+        }
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         try {
@@ -207,8 +227,11 @@ public class JobDAO {
      * @return 鑱屼綅淇℃伅
      */
     public Job getJobByID(String jobid) {
-        Job job = new Job();
+        Job job = null;
         Connection conn = DBUtil.getConnection();
+        if (conn == null) {
+            return null;
+        }
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         try {
@@ -220,6 +243,7 @@ public class JobDAO {
             pstmt.setInt(1, Integer.parseInt(jobid));
             rs = pstmt.executeQuery();
             if (rs.next()) {
+                job = new Job();
                 job.setJobId(rs.getInt("job_id"));
                 job.setJobName(rs.getString("job_name"));
                 job.setJobHiringnum(rs.getInt("job_hiringnum"));

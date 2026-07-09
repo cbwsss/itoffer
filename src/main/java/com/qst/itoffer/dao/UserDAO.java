@@ -21,7 +21,8 @@ public class UserDAO {
         if (conn == null) {
             return null;
         }
-        String sql = "SELECT user_id,user_realname,user_email,user_role,user_state FROM tb_users WHERE user_logname=? and user_pwd=?";
+        String sql = "SELECT user_id,user_realname,user_email,user_role,user_state,user_company_id "
+                + "FROM tb_users WHERE user_logname=? and user_pwd=?";
         try {
             pstmt = conn.prepareStatement(sql);
             pstmt.setString(1, userLogname);
@@ -34,6 +35,7 @@ public class UserDAO {
                 u.setUserEmail(rs.getString(3));
                 u.setUserRole(rs.getInt(4));
                 u.setUserState(rs.getInt(5));
+                u.setUserCompanyId(rs.getInt(6));
                 u.setUserLogname(userLogname);
             }
         } catch (SQLException e) {
@@ -54,7 +56,7 @@ public class UserDAO {
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         try {
-            String sql = "SELECT user_id, user_logname, user_realname, user_email, user_role, user_state "
+            String sql = "SELECT user_id, user_logname, user_realname, user_email, user_role, user_state, user_company_id "
                     + "FROM tb_users LIMIT ?, ?";
             pstmt = connection.prepareStatement(sql);
             pstmt.setInt(1, firstIndex);
@@ -68,6 +70,7 @@ public class UserDAO {
                 u.setUserEmail(rs.getString(4));
                 u.setUserRole(rs.getInt(5));
                 u.setUserState(rs.getInt(6));
+                u.setUserCompanyId(rs.getInt(7));
                 list.add(u);
             }
         } catch (SQLException e) {
@@ -104,8 +107,8 @@ public class UserDAO {
     public void save(User user) {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
-        String sql = "INSERT INTO tb_users(user_logname,user_pwd,user_realname,user_email,user_role,user_state"
-                + ") VALUES(?,?,?,?,?,?)";
+        String sql = "INSERT INTO tb_users(user_logname,user_pwd,user_realname,user_email,user_role,user_state,user_company_id"
+                + ") VALUES(?,?,?,?,?,?,?)";
         try {
             pstmt = conn.prepareStatement(sql);
             pstmt.setString(1, user.getUserLogname());
@@ -114,6 +117,7 @@ public class UserDAO {
             pstmt.setString(4, user.getUserEmail());
             pstmt.setInt(5, user.getUserRole());
             pstmt.setInt(6, user.getUserState());
+            pstmt.setInt(7, user.getUserCompanyId());
             pstmt.executeUpdate();
         } catch (SQLException e) {
             DBUtil.logException("Failed to save user", e);
@@ -127,7 +131,7 @@ public class UserDAO {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
         ResultSet rs = null;
-        String sql = "SELECT user_id, user_logname, user_realname, user_email, user_role, user_state "
+        String sql = "SELECT user_id, user_logname, user_realname, user_email, user_role, user_state, user_company_id "
                 + "FROM tb_users WHERE user_id = ?";
         try {
             pstmt = conn.prepareStatement(sql);
@@ -140,6 +144,7 @@ public class UserDAO {
                 u.setUserEmail(rs.getString(4));
                 u.setUserRole(rs.getInt(5));
                 u.setUserState(rs.getInt(6));
+                u.setUserCompanyId(rs.getInt(7));
             }
         } catch (SQLException e) {
             DBUtil.logException("Failed to select user by id", e);
@@ -159,6 +164,27 @@ public class UserDAO {
             pstmt.executeUpdate();
         } catch (SQLException e) {
             DBUtil.logException("Failed to delete user", e);
+        } finally {
+            DBUtil.closeJDBC(null, pstmt, conn);
+        }
+    }
+
+    public void update(User user) {
+        Connection conn = DBUtil.getConnection();
+        PreparedStatement pstmt = null;
+        String sql = "UPDATE tb_users SET user_realname=?, user_email=?, user_role=?, user_state=?, user_company_id=? "
+                + "WHERE user_id=?";
+        try {
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setString(1, user.getUserRealname());
+            pstmt.setString(2, user.getUserEmail());
+            pstmt.setInt(3, user.getUserRole());
+            pstmt.setInt(4, user.getUserState());
+            pstmt.setInt(5, user.getUserCompanyId());
+            pstmt.setInt(6, user.getUserId());
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            DBUtil.logException("Failed to update user", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }

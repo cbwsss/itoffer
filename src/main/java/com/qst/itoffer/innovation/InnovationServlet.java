@@ -1,5 +1,6 @@
 package com.qst.itoffer.innovation;
 
+import com.qst.itoffer.bean.User;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import javax.servlet.ServletException;
@@ -23,6 +24,17 @@ public class InnovationServlet extends HttpServlet {
         Object data;
         if ("dashboard".equals(action)) {
             data = innovationService.dashboardStats();
+        } else if ("adminInsights".equals(action)) {
+            User user = currentUser(request);
+            if (user == null) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                data = new TopItem("unauthorized", 401);
+            } else {
+            data = innovationService.adminInsightReport(
+                    user,
+                    intParam(request, "limit", 8),
+                    intParam(request, "cacheSeconds", 60));
+            }
         } else if ("completeness".equals(action)) {
             data = completeness(request);
         } else if ("match".equals(action)) {
@@ -63,6 +75,11 @@ public class InnovationServlet extends HttpServlet {
             return innovationService.resumeCompletenessByApplicantId(applicantId);
         }
         return innovationService.resumeCompletenessByResumeId(intParam(request, "resumeId", 0));
+    }
+
+    private User currentUser(HttpServletRequest request) {
+        Object value = request.getSession().getAttribute("SESSION_USER");
+        return value instanceof User ? (User) value : null;
     }
 
     private Integer nullableIntParam(HttpServletRequest request, String name) {

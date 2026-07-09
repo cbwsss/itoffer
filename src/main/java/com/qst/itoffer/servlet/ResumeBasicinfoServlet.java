@@ -45,15 +45,29 @@ public class ResumeBasicinfoServlet extends HttpServlet {
             ResumeBasicinfo basicinfo = dao.selectBasicinfoByApplicantID(applicant.getApplicantId());
             if (basicinfo.getBasicinfoId() != 0) {
                 request.getSession().setAttribute("SESSION_RESUMEID", basicinfo.getBasicinfoId());
-                ResumeExtraDAO extraDAO = new ResumeExtraDAO();
-                request.setAttribute("educationList", extraDAO.listEducation(basicinfo.getBasicinfoId()));
-                request.setAttribute("projectList", extraDAO.listProject(basicinfo.getBasicinfoId()));
-                request.setAttribute("attachmentList", extraDAO.listAttachment(basicinfo.getBasicinfoId()));
+                loadResumeExtras(request, basicinfo.getBasicinfoId());
             } else {
                 request.getSession().removeAttribute("SESSION_RESUMEID");
             }
             request.setAttribute("basicinfo", basicinfo);
             request.getRequestDispatcher("applicant/resume.jsp").forward(request, response);
+        } else if ("preview".equals(type)) {
+            Applicant applicant = getSessionApplicant(request);
+            if (applicant == null) {
+                response.sendRedirect("applicant_login.jsp");
+                return;
+            }
+            ResumeDAO dao = new ResumeDAO();
+            ResumeBasicinfo basicinfo = dao.selectBasicinfoByApplicantID(applicant.getApplicantId());
+            if (basicinfo.getBasicinfoId() == 0) {
+                request.getSession().removeAttribute("SESSION_RESUMEID");
+                response.sendRedirect("ResumeBasicinfoServlet?type=select");
+                return;
+            }
+            request.getSession().setAttribute("SESSION_RESUMEID", basicinfo.getBasicinfoId());
+            request.setAttribute("basicinfo", basicinfo);
+            loadResumeExtras(request, basicinfo.getBasicinfoId());
+            request.getRequestDispatcher("applicant/resumeView.jsp").forward(request, response);
         } else if ("add".equals(type)) {
             ResumeBasicinfo basicinfo = requestDataObj(request);
             Applicant applicant = getSessionApplicant(request);
@@ -115,5 +129,12 @@ public class ResumeBasicinfoServlet extends HttpServlet {
     private Applicant getSessionApplicant(HttpServletRequest request) {
         Object value = request.getSession().getAttribute("SESSION_APPLICANT");
         return value instanceof Applicant ? (Applicant) value : null;
+    }
+
+    private void loadResumeExtras(HttpServletRequest request, int basicinfoId) {
+        ResumeExtraDAO extraDAO = new ResumeExtraDAO();
+        request.setAttribute("educationList", extraDAO.listEducation(basicinfoId));
+        request.setAttribute("projectList", extraDAO.listProject(basicinfoId));
+        request.setAttribute("attachmentList", extraDAO.listAttachment(basicinfoId));
     }
 }

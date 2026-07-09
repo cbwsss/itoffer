@@ -1,26 +1,28 @@
 @charset "utf-8";
 /* CSS Document */
-*{font-size:9pt;border:0;margin:0;padding:0;}
-body{font-family:'微软雅黑'; margin:0 auto;min-width:980px;}
+*{font-size:9pt;border:0;margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Microsoft YaHei','微软雅黑',Arial,sans-serif; margin:0;width:210px;min-width:210px;overflow:hidden;background:#f0f9fd;}
 ul{display:block;margin:0;padding:0;list-style:none;}
 li{display:block;margin:0;padding:0;list-style: none;}
 dl,dt,dd{margin:0;padding:0;display:block;}
 a,a:focus{text-decoration:none;color:#000;outline:none;}
 a:hover{color:#00a4ac;text-decoration:none;}
 /*left.jsp*/
-.lefttop{background:url(../images/lefttop.gif) repeat-x;height:40px;color:#fff;font-size:14px;line-height:40px;}
-.lefttop span{margin-left:8px; margin-top:10px;margin-right:8px; background:url(../images/leftico.png) no-repeat; width:20px; height:21px;float:left;}
-.leftmenu{width:187px;padding-bottom: 9999px;margin-bottom: -9999px; overflow:hidden; background:url(../images/leftline.gif) repeat-y right;}
-.leftmenu dd{background:url(../images/leftmenubg.gif) repeat-x;line-height:35px;font-weight:bold;font-size:14px;border-right:solid 1px #b7d5df;}
-.leftmenu dd span{float:left;margin:10px 8px 0 12px;}
+.lefttop{display:flex;align-items:center;gap:8px;background:url(../images/lefttop.gif) repeat-x;height:40px;color:#fff;font-size:14px;line-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px;}
+.lefttop span{margin-left:8px;background:url(../images/leftico.png) no-repeat; width:20px; height:21px;flex:0 0 20px;}
+.leftmenu{width:210px;padding-bottom: 9999px;margin-bottom: -9999px; overflow:hidden; background:url(../images/leftline.gif) repeat-y right;}
+.leftmenu dd{background:url(../images/leftmenubg.gif) repeat-x;font-weight:bold;font-size:14px;border-right:solid 1px #b7d5df;}
+.leftmenu dd span{float:none;margin:0 8px 0 12px;width:16px;display:inline-block;vertical-align:middle;flex:0 0 16px;}
+.leftmenu dd span img{display:block;width:16px;height:16px;}
 .leftmenu dd .menuson{display:none;}
 .leftmenu dd:first-child .menuson{display:block;}
-.menuson {line-height:30px; font-weight:normal; }
-.menuson li{cursor:pointer;}
-.menuson li.active{position:relative; background:url(../images/libg.png) repeat-x; line-height:30px; color:#fff;}
-.menuson li cite{display:block; float:left; margin-left:32px; background:url(../images/list.gif) no-repeat; width:16px; height:16px; margin-top:7px;}
+.menuson {line-height:30px; font-weight:normal; background:#e8f4f9;}
+.menuson li{cursor:pointer;position:relative;height:31px;line-height:31px;overflow:hidden;}
+.menuson li.active{position:relative; background:url(../images/libg.png) repeat-x; color:#fff;}
+.menuson li cite{display:block; position:absolute; left:44px; top:8px; background:url(../images/list.gif) no-repeat; width:16px; height:16px;}
 .menuson li.active cite{background:url(../images/list1.gif) no-repeat;}
 .menuson li.active i{display:block; background:url(../images/sj.png) no-repeat; width:6px; height:11px; position:absolute; right:0;z-index:10000; top:9px; right:-1px;}
-.menuson li a{ display:block; *display:inline; *padding-top:5px;}
+.menuson li a{display:block;height:31px;line-height:31px;padding-left:68px;padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .menuson li.active a{color:#fff;}
-.title{cursor:pointer;}
+.title{display:flex;align-items:center;cursor:pointer;height:36px;line-height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#000;font-size:14px;}
+.title a{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#000;}

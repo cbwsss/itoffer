@@ -2,6 +2,7 @@ package com.qst.itoffer.innovation;
 
 import com.qst.itoffer.bean.Job;
 import com.qst.itoffer.bean.ResumeBasicinfo;
+import com.qst.itoffer.bean.User;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -13,14 +14,30 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.function.Supplier;
 
 public class InnovationService {
+    private enum CacheType {
+        JOB_INSIGHTS,
+        SALARY_INSIGHTS
+    }
+
     private static final List<String> SKILL_KEYWORDS = Arrays.asList(
             "java", "jsp", "servlet", "spring", "springboot", "mysql", "sql",
             "html", "css", "javascript", "jquery", "vue", "react", "python",
-            "linux", "redis", "docker", "git", "maven", "test", "ui", "web");
+            "linux", "redis", "docker", "git", "maven", "test", "ui", "web",
+            "前端", "后端", "开发", "测试", "数据", "分析", "ai", "标注",
+            "产品", "运营", "设计", "支持", "教师", "银行", "科技", "管培生",
+            "自动化", "实施");
 
     private final InnovationDAO innovationDAO = new InnovationDAO();
+    private final Object cacheLock = new Object();
+    private DashboardStats dashboardStatsCache;
+    private long dashboardStatsExpiresAt;
+    private List<JobInsight> jobInsightsCache;
+    private long jobInsightsExpiresAt;
+    private List<SalaryInsight> salaryInsightsCache;
+    private long salaryInsightsExpiresAt;
 
     public ResumeCompleteness evaluateResumeCompleteness(ResumeBasicinfo resume) {
         ResumeCompleteness completeness = new ResumeCompleteness();
@@ -149,7 +166,15 @@ public class InnovationService {
     }
 
     public List<JobInsight> analyzeJobInsights(int limit) {
-        List<Job> jobs = innovationDAO.selectOpenJobs();
+        return limit(loadJobInsights(0), limit);
+    }
+
+    private List<JobInsight> buildJobInsights() {
+        return buildJobInsights(null);
+    }
+
+    private List<JobInsight> buildJobInsights(Integer companyId) {
+        List<Job> jobs = innovationDAO.selectOpenJobs(companyId);
         List<JobInsight> insights = new ArrayList<JobInsight>();
         for (Job job : jobs) {
             insights.add(analyzeJob(job));
@@ -159,7 +184,7 @@ public class InnovationService {
                 return right.getHeatScore() - left.getHeatScore();
             }
         });
-        return limit(insights, limit);
+        return insights;
     }
 
     public SkillGapReport analyzeSkillGap(int applicantId) {
@@ -201,7 +226,15 @@ public class InnovationService {
     }
 
     public List<SalaryInsight> analyzeSalaryInsights(int limit) {
-        List<Job> jobs = innovationDAO.selectOpenJobs();
+        return limit(loadSalaryInsights(0), limit);
+    }
+
+    private List<SalaryInsight> buildSalaryInsights() {
+        return buildSalaryInsights(null);
+    }
+
+    private List<SalaryInsight> buildSalaryInsights(Integer companyId) {
+        List<Job> jobs = innovationDAO.selectOpenJobs(companyId);
         List<SalaryInsight> insights = new ArrayList<SalaryInsight>();
         for (Job job : jobs) {
             SalaryInsight insight = new SalaryInsight();
@@ -228,16 +261,24 @@ public class InnovationService {
                 return right.getMonthlySalary() - left.getMonthlySalary();
             }
         });
-        return limit(insights, limit);
+        return insights;
     }
 
     public DashboardStats dashboardStats() {
-        DashboardStats stats = innovationDAO.selectDashboardStats();
+        return loadDashboardStats(0);
+    }
+
+    private DashboardStats buildDashboardStats() {
+        return buildDashboardStats(null);
+    }
+
+    private DashboardStats buildDashboardStats(Integer companyId) {
+        DashboardStats stats = innovationDAO.selectDashboardStats(companyId);
         int excellent = 0;
         int good = 0;
         int normal = 0;
         int weak = 0;
-        for (ResumeBasicinfo resume : innovationDAO.selectAllResumes()) {
+        for (ResumeBasicinfo resume : innovationDAO.selectAllResumes(companyId)) {
             String level = evaluateResumeCompleteness(resume).getLevel();
             if ("优秀".equals(level)) {
                 excellent++;
@@ -256,6 +297,35 @@ public class InnovationService {
         return stats;
     }
 
+    public AdminInsightReport adminInsightReport(int limit, int cacheSeconds) {
+        return adminInsightReport(null, limit, cacheSeconds);
+    }
+
+    public AdminInsightReport adminInsightReport(User user, int limit, int cacheSeconds) {
+        int boundedLimit = limit <= 0 ? 8 : Math.min(limit, 30);
+        int boundedCacheSeconds = Math.max(0, Math.min(cacheSeconds, 300));
+        Integer companyId = scopedCompanyId(user);
+        DashboardStats stats = loadDashboardStats(boundedCacheSeconds, companyId);
+        List<JobInsight> jobInsights = loadJobInsights(boundedCacheSeconds, companyId);
+        List<SalaryInsight> salaryInsights = loadSalaryInsights(boundedCacheSeconds, companyId);
+        List<ApplicationRanking> topCandidates = rankApplications(companyId, null, boundedLimit);
+
+        AdminInsightReport report = new AdminInsightReport();
+        report.setStats(stats);
+        report.setRoleCode(user == null ? 0 : user.getUserRole());
+        report.setHotJobs(limit(jobInsights, boundedLimit));
+        report.setHighSalaryJobs(limit(salaryInsights, boundedLimit));
+        if (user != null && user.getUserRole() == 2) {
+            report.setTopCandidates(topCandidates);
+        }
+        report.setGeneratedAt(System.currentTimeMillis());
+        report.setCacheSeconds(boundedCacheSeconds);
+        report.setRoleName(roleName(user));
+        report.setScopeName(companyId == null ? "全平台数据" : "绑定企业：" + companyId);
+        customizeReport(report, user, stats, jobInsights, salaryInsights, topCandidates);
+        return report;
+    }
+
     public ResumeCompleteness resumeCompletenessByApplicantId(int applicantId) {
         return evaluateResumeCompleteness(innovationDAO.selectResumeByApplicantId(applicantId));
     }
@@ -266,6 +336,192 @@ public class InnovationService {
 
     public MatchResult matchByApplicantAndJob(int applicantId, int jobId) {
         return match(innovationDAO.selectResumeByApplicantId(applicantId), innovationDAO.selectJobById(jobId));
+    }
+
+    private DashboardStats loadDashboardStats(int cacheSeconds) {
+        return loadDashboardStats(cacheSeconds, null);
+    }
+
+    private DashboardStats loadDashboardStats(int cacheSeconds, Integer companyId) {
+        long now = System.currentTimeMillis();
+        if (cacheSeconds <= 0 || companyId != null) {
+            return buildDashboardStats(companyId);
+        }
+        synchronized (cacheLock) {
+            if (dashboardStatsCache == null || dashboardStatsExpiresAt <= now) {
+                dashboardStatsCache = buildDashboardStats(null);
+                dashboardStatsExpiresAt = now + cacheSeconds * 1000L;
+            }
+            return dashboardStatsCache;
+        }
+    }
+
+    private List<JobInsight> loadJobInsights(int cacheSeconds) {
+        return loadJobInsights(cacheSeconds, null);
+    }
+
+    private List<JobInsight> loadJobInsights(int cacheSeconds, final Integer companyId) {
+        if (companyId != null) {
+            return buildJobInsights(companyId);
+        }
+        return loadCachedList(cacheSeconds, CacheType.JOB_INSIGHTS, new Supplier<List<JobInsight>>() {
+            public List<JobInsight> get() {
+                return buildJobInsights(null);
+            }
+        });
+    }
+
+    private List<SalaryInsight> loadSalaryInsights(int cacheSeconds) {
+        return loadSalaryInsights(cacheSeconds, null);
+    }
+
+    private List<SalaryInsight> loadSalaryInsights(int cacheSeconds, final Integer companyId) {
+        if (companyId != null) {
+            return buildSalaryInsights(companyId);
+        }
+        return loadCachedList(cacheSeconds, CacheType.SALARY_INSIGHTS, new Supplier<List<SalaryInsight>>() {
+            public List<SalaryInsight> get() {
+                return buildSalaryInsights(null);
+            }
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> List<T> loadCachedList(int cacheSeconds, CacheType cacheType, Supplier<List<T>> supplier) {
+        long now = System.currentTimeMillis();
+        if (cacheSeconds <= 0) {
+            return supplier.get();
+        }
+        synchronized (cacheLock) {
+            if (cacheType == CacheType.JOB_INSIGHTS) {
+                if (jobInsightsCache == null || jobInsightsExpiresAt <= now) {
+                    jobInsightsCache = (List<JobInsight>) supplier.get();
+                    jobInsightsExpiresAt = now + cacheSeconds * 1000L;
+                }
+                return (List<T>) jobInsightsCache;
+            }
+            if (salaryInsightsCache == null || salaryInsightsExpiresAt <= now) {
+                salaryInsightsCache = (List<SalaryInsight>) supplier.get();
+                salaryInsightsExpiresAt = now + cacheSeconds * 1000L;
+            }
+            return (List<T>) salaryInsightsCache;
+        }
+    }
+
+    private int countLowCompleteness(DashboardStats stats) {
+        int count = 0;
+        for (TopItem item : stats.getResumeCompletenessDistribution()) {
+            if (item.getName() != null && (item.getName().contains("弱") || item.getName().contains("一般")
+                    || item.getName().contains("杈") || item.getName().contains("涓"))) {
+                count += item.getValue();
+            }
+        }
+        return count;
+    }
+
+    private int countHotJobs(List<JobInsight> insights) {
+        int count = 0;
+        for (JobInsight insight : insights) {
+            if (insight.getHeatScore() >= 70) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private int countHighSalaryJobs(List<SalaryInsight> insights) {
+        int count = 0;
+        for (SalaryInsight insight : insights) {
+            if (insight.getMonthlySalary() >= 8000) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private void customizeReport(AdminInsightReport report, User user, DashboardStats stats,
+                                 List<JobInsight> jobInsights, List<SalaryInsight> salaryInsights,
+                                 List<ApplicationRanking> topCandidates) {
+        int role = user == null ? 0 : user.getUserRole();
+        if (role == 3) {
+            report.getAlerts().add(new TopItem("platformJobs", stats.getJobCount()));
+            report.getAlerts().add(new TopItem("platformCompanies", stats.getCompanyCount()));
+            report.getAlerts().add(new TopItem("platformApplications", stats.getApplicationCount()));
+            report.getAlerts().add(new TopItem("hotJobs", countHotJobs(jobInsights)));
+            report.setFocusItems(limit(stats.getTopAreas(), 8));
+            report.getQuickActions().add(new ActionItem("用户与权限", "维护后台用户角色和企业绑定范围", "userList.jsp"));
+            report.getQuickActions().add(new ActionItem("平台企业库", "查看和维护平台企业数据", "../CompanyServlet?type=list"));
+            report.getQuickActions().add(new ActionItem("系统参数", "检查平台默认审核和运行参数", "systemParams.jsp"));
+        } else if (role == 2) {
+            report.getAlerts().add(new TopItem("pendingApplications", countApplications(topCandidates, 1)));
+            report.getAlerts().add(new TopItem("reviewedApplications", countApplications(topCandidates, 2)));
+            report.getAlerts().add(new TopItem("notifiedApplications", countApplications(topCandidates, 3)));
+            report.getAlerts().add(new TopItem("highMatchCandidates", countHighMatchCandidates(topCandidates)));
+            report.setFocusItems(topCandidateItems(topCandidates, 8));
+            report.getQuickActions().add(new ActionItem("处理投递", "审核本企业候选人并发送面试通知", "jobApplyList.jsp"));
+            report.getQuickActions().add(new ActionItem("维护职位", "调整本企业招聘岗位和招聘状态", "../JobServlet?type=list"));
+            report.getQuickActions().add(new ActionItem("企业资料", "更新企业介绍、图片和招聘状态", "../CompanyServlet?type=list"));
+        } else {
+            int weakResumeCount = countLowCompleteness(stats);
+            report.getAlerts().add(new TopItem("lowCompletenessResumes", weakResumeCount));
+            report.getAlerts().add(new TopItem("allResumes", stats.getResumeCount()));
+            report.getAlerts().add(new TopItem("platformApplications", stats.getApplicationCount()));
+            report.getAlerts().add(new TopItem("hotJobs", countHotJobs(jobInsights)));
+            report.setFocusItems(limit(stats.getResumeCompletenessDistribution(), 8));
+            report.getQuickActions().add(new ActionItem("简历查询", "查看简历状态并跟进资料完善", "../ResumeServlet?type=list"));
+            report.getQuickActions().add(new ActionItem("热门岗位", "根据平台热门岗位引导求职者完善意向", "adminInsight.jsp"));
+            report.getQuickActions().add(new ActionItem("密码修改", "维护当前后台账号安全", "passwordUpdate.jsp"));
+        }
+    }
+
+    private int countApplications(List<ApplicationRanking> rankings, int state) {
+        int count = 0;
+        for (ApplicationRanking ranking : rankings) {
+            if (ranking.getApplication() != null && ranking.getApplication().getApplyState() == state) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private int countHighMatchCandidates(List<ApplicationRanking> rankings) {
+        int count = 0;
+        for (ApplicationRanking ranking : rankings) {
+            if (ranking.getMatch() != null && ranking.getMatch().getScore() >= 60) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private List<TopItem> topCandidateItems(List<ApplicationRanking> rankings, int limit) {
+        List<TopItem> items = new ArrayList<TopItem>();
+        for (ApplicationRanking ranking : rankings) {
+            if (ranking.getResume() != null && ranking.getMatch() != null) {
+                items.add(new TopItem(ranking.getResume().getRealName(), ranking.getMatch().getScore()));
+            }
+        }
+        return limit(items, limit);
+    }
+
+    private Integer scopedCompanyId(User user) {
+        if (user != null && user.getUserRole() == 2 && user.getUserCompanyId() > 0) {
+            return Integer.valueOf(user.getUserCompanyId());
+        }
+        return null;
+    }
+
+    private String roleName(User user) {
+        if (user == null) {
+            return "未登录";
+        }
+        if (user.getUserRole() == 3) {
+            return "系统管理员";
+        }
+        if (user.getUserRole() == 2) {
+            return "企业管理员";
+        }
+        return "运营用户";
     }
 
     private int parseMonthlySalary(String salary) {

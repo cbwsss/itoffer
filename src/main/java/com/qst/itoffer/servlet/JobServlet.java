@@ -2,6 +2,7 @@ package com.qst.itoffer.servlet;
 
 import com.qst.itoffer.bean.Company;
 import com.qst.itoffer.bean.Job;
+import com.qst.itoffer.bean.User;
 import com.qst.itoffer.dao.CompanyDAO;
 import com.qst.itoffer.dao.JobDAO;
 
@@ -30,13 +31,17 @@ public class JobServlet extends HttpServlet {
         CompanyDAO companydao = new CompanyDAO();
 
         if ("list".equals(type)) {
-            List<Job> joblist = jobdao.selectAll();
+            int scopedCompanyId = scopedCompanyId(request);
+            List<Job> joblist = jobdao.selectAll(scopedCompanyId);
             List<Company> companylist = companydao.selectAllCompanyName();
             request.setAttribute("joblist", joblist);
             request.setAttribute("companylist", companylist);
             request.getRequestDispatcher("manage/jobList.jsp").forward(request, response);
         } else if ("query".equals(type)) {
-            int companyId = Integer.parseInt(request.getParameter("companyId"));
+            int companyId = scopedCompanyId(request);
+            if (companyId == 0) {
+                companyId = Integer.parseInt(request.getParameter("companyId"));
+            }
             String jobName = request.getParameter("jobName");
             List<Job> joblist = jobdao.query(companyId, jobName);
             List<Company> companylist = companydao.selectAllCompanyName();
@@ -47,8 +52,19 @@ public class JobServlet extends HttpServlet {
             String jobid = request.getParameter("jobid");
             Job job = jobdao.getJobByID(jobid);
             request.setAttribute("job", job);
-            request.setAttribute("company", job.getCompany());
+            request.setAttribute("company", job == null ? null : job.getCompany());
             request.getRequestDispatcher("recruit/job.jsp").forward(request, response);
         }
+    }
+
+    private int scopedCompanyId(HttpServletRequest request) {
+        Object value = request.getSession().getAttribute("SESSION_USER");
+        if (value instanceof User) {
+            User user = (User) value;
+            if (user.getUserRole() == 2 && user.getUserCompanyId() > 0) {
+                return user.getUserCompanyId();
+            }
+        }
+        return 0;
     }
 }

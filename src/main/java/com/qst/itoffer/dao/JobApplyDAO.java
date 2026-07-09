@@ -153,13 +153,23 @@ public class JobApplyDAO {
     }
 
     public boolean updateApplyState(int applyId, int applyState) {
+        return updateApplyState(applyId, applyState, 0);
+    }
+
+    public boolean updateApplyState(int applyId, int applyState, int companyId) {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
-        String sql = "UPDATE tb_jobapply SET apply_state = ? WHERE apply_id = ?";
+        String sql = "UPDATE tb_jobapply a SET a.apply_state = ? WHERE a.apply_id = ?";
+        if (companyId > 0) {
+            sql += " AND EXISTS (SELECT 1 FROM tb_job j WHERE j.job_id = a.job_id AND j.company_id = ?)";
+        }
         try {
             pstmt = conn.prepareStatement(sql);
             pstmt.setInt(1, applyState);
             pstmt.setInt(2, applyId);
+            if (companyId > 0) {
+                pstmt.setInt(3, companyId);
+            }
             return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);

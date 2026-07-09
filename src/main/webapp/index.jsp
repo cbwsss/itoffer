@@ -13,8 +13,8 @@ String basePath = request.getScheme() + "://"
 <title>ITOffer - 校园招聘与IT职位</title>
 <base href="<%=basePath%>">
 <meta name="renderer" content="ie-stand">
-<link href="css/base.css?v=20260708d" type="text/css" rel="stylesheet"/>
-<link href="css/index.css?v=20260708e" type="text/css" rel="stylesheet"/>
+<link href="css/base.css?v=20260709a" type="text/css" rel="stylesheet"/>
+<link href="css/index.css?v=20260709a" type="text/css" rel="stylesheet"/>
 </head>
 <body class="tn-page-bg">
     <jsp:include page="top.jsp"></jsp:include>
@@ -24,6 +24,6 @@ String basePath = request.getScheme() + "://"
         <jsp:param value="${param.keyword}" name="keyword"/>
     </jsp:include>
     <jsp:include page="/foot.jsp"></jsp:include>
-    <script src="js/boss-home.js?v=20260708e"></script>
+    <script src="js/boss-home.js?v=20260709a"></script>
 </body>
 </html>

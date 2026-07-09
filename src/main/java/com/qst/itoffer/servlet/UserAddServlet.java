@@ -33,11 +33,24 @@ public class UserAddServlet extends HttpServlet {
         String userEmail = request.getParameter("userEmail");
         int userRole = (request.getParameter("userRole") == null) ? 3 : Integer.parseInt(request.getParameter("userRole"));
         int userState = (request.getParameter("userState") == null) ? 1 : Integer.parseInt(request.getParameter("userState"));
+        int userCompanyId = parseInt(request.getParameter("userCompanyId"), 0);
 
         User user = new User(userLogname, userPwd, userRealname, userEmail, userRole, userState);
+        user.setUserCompanyId(userCompanyId);
         UserDAO dao = new UserDAO();
         dao.save(user);
 
         response.sendRedirect("manage/userList.jsp");
+    }
+
+    private int parseInt(String value, int defaultValue) {
+        if (value == null || value.trim().length() == 0) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 }
