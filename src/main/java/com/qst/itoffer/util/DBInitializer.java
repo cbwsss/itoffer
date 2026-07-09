@@ -31,7 +31,7 @@ public class DBInitializer {
             }
             runInitSql();
             ensureBackOfficeDemoData(databaseName);
-        } catch (Exception e) {
+        } catch (SQLException | IOException e) {
             DBUtil.logException("Failed to initialize database", e);
         }
     }
@@ -144,9 +144,10 @@ public class DBInitializer {
     private static String readSql(InputStream input) throws IOException {
         StringBuilder sql = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
+            String line = reader.readLine();
+            while (line != null) {
                 sql.append(line).append('\n');
+                line = reader.readLine();
             }
         }
         return sql.toString();
@@ -229,7 +230,7 @@ public class DBInitializer {
         int prefixEnd = "jdbc:mysql://".length();
         int slash = mainUrl.indexOf('/', prefixEnd);
         if (slash < 0 || slash + 1 >= mainUrl.length()) {
-            return null;
+            return "";
         }
         return mainUrl.substring(slash + 1);
     }

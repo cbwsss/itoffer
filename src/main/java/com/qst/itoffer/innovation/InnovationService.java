@@ -11,17 +11,13 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.function.Supplier;
 
 public class InnovationService {
-    private enum CacheType {
-        JOB_INSIGHTS,
-        SALARY_INSIGHTS
-    }
-
     private static final List<String> SKILL_KEYWORDS = Arrays.asList(
             "java", "jsp", "servlet", "spring", "springboot", "mysql", "sql",
             "html", "css", "javascript", "jquery", "vue", "react", "python",
@@ -29,6 +25,9 @@ public class InnovationService {
             "前端", "后端", "开发", "测试", "数据", "分析", "ai", "标注",
             "产品", "运营", "设计", "支持", "教师", "银行", "科技", "管培生",
             "自动化", "实施");
+    private static final Pattern SALARY_NUMBER_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)");
+    private static final double TEN_THOUSAND = 10000.0d;
+    private static final double MONTHS_PER_YEAR = 12.0d;
 
     private final InnovationDAO innovationDAO = new InnovationDAO();
     private final Object cacheLock = new Object();
@@ -38,6 +37,11 @@ public class InnovationService {
     private long jobInsightsExpiresAt;
     private List<SalaryInsight> salaryInsightsCache;
     private long salaryInsightsExpiresAt;
+
+    private enum CacheType {
+        JOB_INSIGHTS,
+        SALARY_INSIGHTS
+    }
 
     public ResumeCompleteness evaluateResumeCompleteness(ResumeBasicinfo resume) {
         ResumeCompleteness completeness = new ResumeCompleteness();
@@ -138,7 +142,7 @@ public class InnovationService {
     }
 
     public List<MatchResult> recommendJobs(int applicantId, int limit) {
-        ResumeBasicinfo resume = innovationDAO.selectResumeByApplicantId(applicantId);
+        ResumeBasicinfo resume = innovationDAO.selectResumeByApplicantId(applicantId).orElse(null);
         List<Job> jobs = innovationDAO.selectOpenJobs();
         List<MatchResult> results = new ArrayList<MatchResult>();
         for (Job job : jobs) {
@@ -188,7 +192,7 @@ public class InnovationService {
     }
 
     public SkillGapReport analyzeSkillGap(int applicantId) {
-        ResumeBasicinfo resume = innovationDAO.selectResumeByApplicantId(applicantId);
+        ResumeBasicinfo resume = innovationDAO.selectResumeByApplicantId(applicantId).orElse(null);
         List<Job> jobs = innovationDAO.selectOpenJobs();
         SkillGapReport report = new SkillGapReport();
         if (resume == null) {
@@ -304,7 +308,8 @@ public class InnovationService {
     public AdminInsightReport adminInsightReport(User user, int limit, int cacheSeconds) {
         int boundedLimit = limit <= 0 ? 8 : Math.min(limit, 30);
         int boundedCacheSeconds = Math.max(0, Math.min(cacheSeconds, 300));
-        Integer companyId = scopedCompanyId(user);
+        OptionalInt scopedCompanyId = scopedCompanyId(user);
+        Integer companyId = scopedCompanyId.isPresent() ? Integer.valueOf(scopedCompanyId.getAsInt()) : null;
         DashboardStats stats = loadDashboardStats(boundedCacheSeconds, companyId);
         List<JobInsight> jobInsights = loadJobInsights(boundedCacheSeconds, companyId);
         List<SalaryInsight> salaryInsights = loadSalaryInsights(boundedCacheSeconds, companyId);
@@ -327,15 +332,16 @@ public class InnovationService {
     }
 
     public ResumeCompleteness resumeCompletenessByApplicantId(int applicantId) {
-        return evaluateResumeCompleteness(innovationDAO.selectResumeByApplicantId(applicantId));
+        return evaluateResumeCompleteness(innovationDAO.selectResumeByApplicantId(applicantId).orElse(null));
     }
 
     public ResumeCompleteness resumeCompletenessByResumeId(int resumeId) {
-        return evaluateResumeCompleteness(innovationDAO.selectResumeById(resumeId));
+        return evaluateResumeCompleteness(innovationDAO.selectResumeById(resumeId).orElse(null));
     }
 
     public MatchResult matchByApplicantAndJob(int applicantId, int jobId) {
-        return match(innovationDAO.selectResumeByApplicantId(applicantId), innovationDAO.selectJobById(jobId));
+        return match(innovationDAO.selectResumeByApplicantId(applicantId).orElse(null),
+                innovationDAO.selectJobById(jobId).orElse(null));
     }
 
     private DashboardStats loadDashboardStats(int cacheSeconds) {
@@ -504,11 +510,11 @@ public class InnovationService {
         return limit(items, limit);
     }
 
-    private Integer scopedCompanyId(User user) {
+    private OptionalInt scopedCompanyId(User user) {
         if (user != null && user.getUserRole() == 2 && user.getUserCompanyId() > 0) {
-            return Integer.valueOf(user.getUserCompanyId());
+            return OptionalInt.of(user.getUserCompanyId());
         }
-        return null;
+        return OptionalInt.empty();
     }
 
     private String roleName(User user) {
@@ -529,7 +535,7 @@ public class InnovationService {
             return 0;
         }
         String text = salary.replace(",", "").toLowerCase();
-        Matcher matcher = Pattern.compile("(\\d+(?:\\.\\d+)?)").matcher(text);
+        Matcher matcher = SALARY_NUMBER_PATTERN.matcher(text);
         List<Double> numbers = new ArrayList<Double>();
         while (matcher.find()) {
             numbers.add(Double.valueOf(matcher.group(1)));
@@ -544,9 +550,9 @@ public class InnovationService {
         }
         double average = total / numbers.size();
         if (text.contains("万") && text.contains("年")) {
-            average = average * 10000 / 12;
+            average = average * TEN_THOUSAND / MONTHS_PER_YEAR;
         } else if (text.contains("万")) {
-            average = average * 10000;
+            average = average * TEN_THOUSAND;
         }
         return (int) Math.round(average);
     }

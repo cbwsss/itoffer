@@ -11,15 +11,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class UserDAO {
-    public User login(String userLogname, String userPwd) {
+    public Optional<User> login(String userLogname, String userPwd) {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         User u = null;
         if (conn == null) {
-            return null;
+            return Optional.empty();
         }
         String sql = "SELECT user_id,user_realname,user_email,user_role,user_state,user_company_id "
                 + "FROM tb_users WHERE user_logname=? and user_pwd=?";
@@ -43,7 +44,7 @@ public class UserDAO {
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
-        return u;
+        return Optional.ofNullable(u);
     }
 
     public List<User> getUserPageList(int pageNo, int pageSize) {

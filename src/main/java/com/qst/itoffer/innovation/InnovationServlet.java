@@ -9,6 +9,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Optional;
+import java.util.OptionalInt;
 
 @WebServlet("/innovation")
 public class InnovationServlet extends HttpServlet {
@@ -25,15 +27,15 @@ public class InnovationServlet extends HttpServlet {
         if ("dashboard".equals(action)) {
             data = innovationService.dashboardStats();
         } else if ("adminInsights".equals(action)) {
-            User user = currentUser(request);
-            if (user == null) {
+            Optional<User> user = currentUser(request);
+            if (!user.isPresent()) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 data = new TopItem("unauthorized", 401);
             } else {
-            data = innovationService.adminInsightReport(
-                    user,
-                    intParam(request, "limit", 8),
-                    intParam(request, "cacheSeconds", 60));
+                data = innovationService.adminInsightReport(
+                        user.get(),
+                        intParam(request, "limit", 8),
+                        intParam(request, "cacheSeconds", 60));
             }
         } else if ("completeness".equals(action)) {
             data = completeness(request);
@@ -52,9 +54,11 @@ public class InnovationServlet extends HttpServlet {
         } else if ("salaryInsights".equals(action)) {
             data = innovationService.analyzeSalaryInsights(intParam(request, "limit", 10));
         } else if ("rankApplications".equals(action)) {
+            OptionalInt companyId = nullableIntParam(request, "companyId");
+            OptionalInt jobId = nullableIntParam(request, "jobId");
             data = innovationService.rankApplications(
-                    nullableIntParam(request, "companyId"),
-                    nullableIntParam(request, "jobId"),
+                    companyId.isPresent() ? Integer.valueOf(companyId.getAsInt()) : null,
+                    jobId.isPresent() ? Integer.valueOf(jobId.getAsInt()) : null,
                     intParam(request, "limit", 20));
         } else {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -77,17 +81,17 @@ public class InnovationServlet extends HttpServlet {
         return innovationService.resumeCompletenessByResumeId(intParam(request, "resumeId", 0));
     }
 
-    private User currentUser(HttpServletRequest request) {
+    private Optional<User> currentUser(HttpServletRequest request) {
         Object value = request.getSession().getAttribute("SESSION_USER");
-        return value instanceof User ? (User) value : null;
+        return value instanceof User ? Optional.of((User) value) : Optional.<User>empty();
     }
 
-    private Integer nullableIntParam(HttpServletRequest request, String name) {
+    private OptionalInt nullableIntParam(HttpServletRequest request, String name) {
         String value = request.getParameter(name);
         if (value == null || value.trim().isEmpty()) {
-            return null;
+            return OptionalInt.empty();
         }
-        return Integer.valueOf(intParam(request, name, 0));
+        return OptionalInt.of(intParam(request, name, 0));
     }
 
     private int intParam(HttpServletRequest request, String name, int defaultValue) {

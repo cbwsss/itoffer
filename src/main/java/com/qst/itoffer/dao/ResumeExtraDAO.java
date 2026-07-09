@@ -30,7 +30,7 @@ public class ResumeExtraDAO {
             pstmt.setString(5, TextEncodingUtil.fixMojibake(education.getMajor()));
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to save resume education", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -58,7 +58,7 @@ public class ResumeExtraDAO {
                 list.add(education);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to list resume education", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -83,7 +83,7 @@ public class ResumeExtraDAO {
             pstmt.setString(4, TextEncodingUtil.fixMojibake(project.getPosition()));
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to save resume project", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -110,7 +110,7 @@ public class ResumeExtraDAO {
                 list.add(project);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to list resume project", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -134,7 +134,7 @@ public class ResumeExtraDAO {
             pstmt.setString(3, attachment.getFilePath());
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to save resume attachment", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -160,7 +160,7 @@ public class ResumeExtraDAO {
                 list.add(attachment);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to list resume attachment", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -183,7 +183,7 @@ public class ResumeExtraDAO {
                 filePath = rs.getString("file_path");
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to select resume attachment path", e);
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
@@ -205,7 +205,7 @@ public class ResumeExtraDAO {
             pstmt.setInt(2, basicinfoId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to delete resume extra record", e);
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -235,7 +235,7 @@ public class ResumeExtraDAO {
                     + "file_name VARCHAR(255),"
                     + "file_path VARCHAR(255))");
         } catch (SQLException e) {
-            e.printStackTrace();
+            DBUtil.logException("Failed to ensure resume extra tables", e);
         } finally {
             DBUtil.closeJDBC(null, stmt, conn);
         }

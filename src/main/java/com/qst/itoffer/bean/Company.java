@@ -37,15 +37,8 @@ public class Company {
     public Company(String companyName, String companyArea, String companySize, String companyType,
                    String companyBrief, int companyState, int companySort, int companyViewnum,
                    String companyPic) {
-        this.companyName = companyName;
-        this.companyArea = companyArea;
-        this.companySize = companySize;
-        this.companyType = companyType;
-        this.companyBrief = companyBrief;
-        this.companyState = companyState;
-        this.companySort = companySort;
-        this.companyViewnum = companyViewnum;
-        this.companyPic = companyPic;
+        this(0, companyName, companyArea, companySize, companyType, companyBrief, companyState, companySort,
+                companyViewnum, companyPic);
     }
 
     public int getCompanyId() {

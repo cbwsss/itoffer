@@ -2,14 +2,13 @@ package com.qst.itoffer.listener;
 
 import com.qst.itoffer.bean.User;
 
-import java.util.Hashtable;
-import java.util.Map;
-
 import javax.servlet.ServletContext;
 import javax.servlet.annotation.WebListener;
 import javax.servlet.http.HttpSession;
 import javax.servlet.http.HttpSessionAttributeListener;
 import javax.servlet.http.HttpSessionBindingEvent;
+import java.util.Hashtable;
+import java.util.Map;
 
 @WebListener
 public class OnlineUsersListener implements HttpSessionAttributeListener {
@@ -93,12 +92,12 @@ public class OnlineUsersListener implements HttpSessionAttributeListener {
     @SuppressWarnings("unchecked")
     private Map<String, User> getOnlineUserMap(ServletContext application) {
         Object value = application.getAttribute("ONLINE_USER");
-        return value instanceof Map ? (Map<String, User>) value : null;
+        return value instanceof Map ? (Map<String, User>) value : new Hashtable<String, User>();
     }
 
     @SuppressWarnings("unchecked")
     private Map<String, HttpSession> getOnlineSessionMap(ServletContext application) {
         Object value = application.getAttribute("ONLINE_SESSION");
-        return value instanceof Map ? (Map<String, HttpSession>) value : null;
+        return value instanceof Map ? (Map<String, HttpSession>) value : new Hashtable<String, HttpSession>();
     }
 }

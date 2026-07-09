@@ -10,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class JobDAO {
 
@@ -226,11 +227,11 @@ public class JobDAO {
      * @param jobid 鑱屼綅缂栧彿
      * @return 鑱屼綅淇℃伅
      */
-    public Job getJobByID(String jobid) {
+    public Optional<Job> getJobByID(String jobid) {
         Job job = null;
         Connection conn = DBUtil.getConnection();
         if (conn == null) {
-            return null;
+            return Optional.empty();
         }
         PreparedStatement pstmt = null;
         ResultSet rs = null;
@@ -267,7 +268,7 @@ public class JobDAO {
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
-        return job;
+        return Optional.ofNullable(job);
     }
 }
 

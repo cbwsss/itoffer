@@ -12,6 +12,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class InnovationDAO {
 
@@ -52,11 +53,11 @@ public class InnovationDAO {
         return jobs;
     }
 
-    public ResumeBasicinfo selectResumeByApplicantId(int applicantId) {
+    public Optional<ResumeBasicinfo> selectResumeByApplicantId(int applicantId) {
         ResumeBasicinfo resume = null;
         Connection conn = DBUtil.getConnection();
         if (conn == null) {
-            return null;
+            return Optional.empty();
         }
 
         PreparedStatement pstmt = null;
@@ -74,14 +75,14 @@ public class InnovationDAO {
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
-        return resume;
+        return Optional.ofNullable(resume);
     }
 
-    public ResumeBasicinfo selectResumeById(int resumeId) {
+    public Optional<ResumeBasicinfo> selectResumeById(int resumeId) {
         ResumeBasicinfo resume = null;
         Connection conn = DBUtil.getConnection();
         if (conn == null) {
-            return null;
+            return Optional.empty();
         }
 
         PreparedStatement pstmt = null;
@@ -99,14 +100,14 @@ public class InnovationDAO {
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
-        return resume;
+        return Optional.ofNullable(resume);
     }
 
-    public Job selectJobById(int jobId) {
+    public Optional<Job> selectJobById(int jobId) {
         Job job = null;
         Connection conn = DBUtil.getConnection();
         if (conn == null) {
-            return null;
+            return Optional.empty();
         }
 
         PreparedStatement pstmt = null;
@@ -128,7 +129,7 @@ public class InnovationDAO {
         } finally {
             DBUtil.closeJDBC(rs, pstmt, conn);
         }
-        return job;
+        return Optional.ofNullable(job);
     }
 
     public List<ApplicationRanking> selectApplicationsForRanking(Integer companyId, Integer jobId) {

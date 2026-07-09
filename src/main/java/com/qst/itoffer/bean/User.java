@@ -9,7 +9,8 @@ public class User {
     private int userRole;
     private int userState;
     private int userCompanyId;
-    public User(){
+
+    public User() {
     }
 
     public User(String userLogname, String userPwd,

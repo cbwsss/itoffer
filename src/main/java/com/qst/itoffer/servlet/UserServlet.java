@@ -12,6 +12,7 @@ import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Map;
+import java.util.Optional;
 
 @WebServlet("/UserServlet")
 public class UserServlet extends HttpServlet {
@@ -35,9 +36,9 @@ public class UserServlet extends HttpServlet {
             String userLogname = request.getParameter("userLogname");
             String userPwd = request.getParameter("userPwd");
             UserDAO dao = new UserDAO();
-            User user = dao.login(userLogname,userPwd);
-            if(user != null){
-                request.getSession().setAttribute("SESSION_USER", user);
+            Optional<User> user = dao.login(userLogname, userPwd);
+            if(user.isPresent()){
+                request.getSession().setAttribute("SESSION_USER", user.get());
                 response.sendRedirect("manage/main.jsp");
             }else{
                 request.setAttribute("msg", "请检查用户名或密码是否正确");

@@ -13,6 +13,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @WebServlet("/JobServlet")
 public class JobServlet extends HttpServlet {
@@ -50,7 +51,8 @@ public class JobServlet extends HttpServlet {
             request.getRequestDispatcher("manage/jobList.jsp").forward(request, response);
         } else if ("select".equals(type)) {
             String jobid = request.getParameter("jobid");
-            Job job = jobdao.getJobByID(jobid);
+            Optional<Job> selectedJob = jobdao.getJobByID(jobid);
+            Job job = selectedJob.orElse(null);
             request.setAttribute("job", job);
             request.setAttribute("company", job == null ? null : job.getCompany());
             request.getRequestDispatcher("recruit/job.jsp").forward(request, response);
