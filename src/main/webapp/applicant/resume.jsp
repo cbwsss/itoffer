@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" errorPage="/error.jsp"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ page import="java.util.List" %>
 <%
 String path = request.getContextPath();
 String basePath = request.getScheme() + "://" + request.getServerName() + ":"
@@ -17,6 +18,19 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
 <body class="account-page resume-page">
 <jsp:include page="../top.jsp"></jsp:include>
 <jsp:useBean id="basicinfo" class="com.qst.itoffer.bean.ResumeBasicinfo" scope="request"></jsp:useBean>
+<%
+boolean resumeHasBasicInfo = basicinfo.getBasicinfoId() != 0;
+boolean resumeHasPhoto = basicinfo.getHeadShot() != null && !"".equals(basicinfo.getHeadShot());
+Object educationValue = request.getAttribute("educationList");
+Object projectValue = request.getAttribute("projectList");
+Object attachmentValue = request.getAttribute("attachmentList");
+boolean resumeHasEducation = educationValue instanceof List && !((List<?>) educationValue).isEmpty();
+boolean resumeHasProject = projectValue instanceof List && !((List<?>) projectValue).isEmpty();
+boolean resumeHasAttachment = attachmentValue instanceof List && !((List<?>) attachmentValue).isEmpty();
+int resumePercent = (resumeHasBasicInfo ? 1 : 0) + (resumeHasEducation ? 1 : 0)
+    + (resumeHasProject ? 1 : 0) + (resumeHasPhoto ? 1 : 0) + (resumeHasAttachment ? 1 : 0);
+resumePercent *= 20;
+%>
 
 <main class="account-shell">
   <section class="account-hero resume-hero">
@@ -38,7 +52,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
 
   <section class="resume-dashboard">
     <div class="resume-content">
-      <section class="resume-section">
+      <section id="basic" class="resume-section">
         <div class="section-head">
           <div>
             <span class="section-kicker">Profile</span>
@@ -85,7 +99,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
         </div>
       </section>
 
-      <section class="resume-section">
+      <section id="education" class="resume-section">
         <div class="section-head">
           <div>
             <span class="section-kicker">Education</span>
@@ -107,7 +121,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
         </div>
       </section>
 
-      <section class="resume-section">
+      <section id="project" class="resume-section">
         <div class="section-head">
           <div>
             <span class="section-kicker">Project</span>
@@ -129,7 +143,7 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
         </div>
       </section>
 
-      <section class="resume-section">
+      <section id="attachment" class="resume-section">
         <div class="section-head">
           <div>
             <span class="section-kicker">Attachment</span>
@@ -158,8 +172,8 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
     <aside class="account-side">
       <div class="side-card">
         <h2>简历完成度</h2>
-        <div class="score-ring">80%</div>
-        <div class="progress-track"><span style="width: 80%"></span></div>
+        <div class="score-ring" style="--score: <%=resumePercent%>%"><%=resumePercent%>%</div>
+        <div class="progress-track"><span style="width: <%=resumePercent%>%"></span></div>
         <p>补充照片、项目经历和附件后，系统会给出更精准的岗位推荐。</p>
       </div>
       <div class="side-card">

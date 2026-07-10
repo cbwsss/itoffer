@@ -210,13 +210,16 @@ public class CompanyDAO {
         return recordCount;
     }
 
-    public void save(Company company) {
+    public boolean save(Company company) {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
         String sql = "INSERT INTO tb_company("
                 + "company_name,company_area,company_size,company_type,company_brief,company_state,company_sort,company_viewnum,company_pic"
                 + ") VALUES(?,?,?,?,?,?,?,?,?)";
         try {
+            if (conn == null) {
+                return false;
+            }
             pstmt = conn.prepareStatement(sql);
             pstmt.setString(1, company.getCompanyName());
             pstmt.setString(2, company.getCompanyArea());
@@ -227,9 +230,10 @@ public class CompanyDAO {
             pstmt.setInt(7, company.getCompanySort());
             pstmt.setInt(8, company.getCompanyViewnum());
             pstmt.setString(9, company.getCompanyPic());
-            pstmt.executeUpdate();
+            return pstmt.executeUpdate() == 1;
         } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
+            return false;
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -265,13 +269,16 @@ public class CompanyDAO {
         return company;
     }
 
-    public void update(Company company) {
+    public boolean update(Company company) {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
         String sql = "UPDATE tb_company "
                 + "SET company_name=?,company_area=?,company_size=?,company_type=?,company_brief=?,company_state=?,company_sort=?,company_viewnum=?,company_pic=? "
                 + "WHERE company_id=?";
         try {
+            if (conn == null) {
+                return false;
+            }
             pstmt = conn.prepareStatement(sql);
             pstmt.setString(1, company.getCompanyName());
             pstmt.setString(2, company.getCompanyArea());
@@ -283,9 +290,10 @@ public class CompanyDAO {
             pstmt.setInt(8, company.getCompanyViewnum());
             pstmt.setString(9, company.getCompanyPic());
             pstmt.setInt(10, company.getCompanyId());
-            pstmt.executeUpdate();
+            return pstmt.executeUpdate() == 1;
         } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
+            return false;
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
@@ -313,32 +321,69 @@ public class CompanyDAO {
         }
     }
 
-    public void updateCompanyState(int companyId, int companyState) {
+    public boolean updateCompanyState(int companyId, int companyState) {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
         String sql = "UPDATE tb_company SET company_state=? WHERE company_id=?";
         try {
+            if (conn == null) {
+                return false;
+            }
             pstmt = conn.prepareStatement(sql);
             pstmt.setInt(1, companyState);
             pstmt.setInt(2, companyId);
-            pstmt.executeUpdate();
+            return pstmt.executeUpdate() == 1;
         } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
+            return false;
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }
     }
 
-    public void delete(int companyId) {
+    public boolean delete(int companyId) {
         Connection conn = DBUtil.getConnection();
         PreparedStatement pstmt = null;
-        String sql = "DELETE FROM tb_company WHERE company_id = ?";
         try {
-            pstmt = conn.prepareStatement(sql);
+            if (conn == null) {
+                return false;
+            }
+            conn.setAutoCommit(false);
+
+            // Remove dependent records first because the schema uses NO ACTION foreign keys.
+            pstmt = conn.prepareStatement("DELETE a FROM tb_jobapply a "
+                    + "INNER JOIN tb_job j ON a.job_id = j.job_id WHERE j.company_id = ?");
             pstmt.setInt(1, companyId);
             pstmt.executeUpdate();
+            pstmt.close();
+
+            pstmt = conn.prepareStatement("DELETE FROM tb_job WHERE company_id = ?");
+            pstmt.setInt(1, companyId);
+            pstmt.executeUpdate();
+            pstmt.close();
+
+            // Keep existing backend accounts usable after their company is removed.
+            pstmt = conn.prepareStatement("UPDATE tb_users SET user_company_id = 0 WHERE user_company_id = ?");
+            pstmt.setInt(1, companyId);
+            pstmt.executeUpdate();
+            pstmt.close();
+
+            pstmt = conn.prepareStatement("DELETE FROM tb_company WHERE company_id = ?");
+            pstmt.setInt(1, companyId);
+            pstmt.executeUpdate();
+            int affected = pstmt.getUpdateCount();
+            conn.commit();
+            return affected == 1;
         } catch (SQLException e) {
             DBUtil.logException("Database operation failed", e);
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackException) {
+                    DBUtil.logException("Failed to rollback company deletion", rollbackException);
+                }
+            }
+            return false;
         } finally {
             DBUtil.closeJDBC(null, pstmt, conn);
         }

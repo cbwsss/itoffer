@@ -11,6 +11,13 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
 <title>职位列表</title>
 <base href="<%=basePath%>"/>
 <link href="css/manageadmin.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript">
+function confirmDelete(jobId) {
+    if (window.confirm("删除职位后，关联的投递记录也会删除，确定继续吗？")) {
+        window.location = "JobServlet?type=delete&jobId=" + encodeURIComponent(jobId);
+    }
+}
+</script>
 </head>
 <body>
 <div class="place"> <span>位置：</span>
@@ -20,10 +27,13 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
   </ul>
 </div>
 <div class="rightinfo">
+  <c:if test="${not empty requestScope.message}">
+    <div style="padding:10px 14px;margin-bottom:12px;background:#eef8e8;border:1px solid #b7d9a8;color:#3d6b2f;">${requestScope.message}</div>
+  </c:if>
   <div class="tools">
     <ul class="toolbar">
       <li class="click"><span><img src="images/t01.png" /></span>
-      <a href="manage/jobAdd.html">添加</a></li>
+      <a href="JobServlet?type=addPage">添加</a></li>
     </ul>
     <jsp:include page="jobSearch.jsp"></jsp:include>
   </div>
@@ -52,8 +62,8 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
           <c:if test="${job.jobState == 2}">已暂停</c:if>
           <c:if test="${job.jobState == 3}">已结束</c:if>
         </td>
-        <td><a href="#" class="tablelink">修改</a> &nbsp;&nbsp;
-        <a href="#" class="tablelink">删除</a></td>
+        <td><a href="JobServlet?type=updateSelect&jobId=${job.jobId}" class="tablelink">修改</a> &nbsp;&nbsp;
+        <a href="javascript:confirmDelete(${job.jobId});" class="tablelink">删除</a></td>
       </tr>
     </c:forEach>
     </tbody>

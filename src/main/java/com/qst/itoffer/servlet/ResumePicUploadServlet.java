@@ -11,9 +11,10 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
 import java.io.File;
 import java.io.IOException;
+import java.util.Locale;
 
 @WebServlet("/ResumePicUploadServlet")
-@MultipartConfig
+@MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 5 * 1024 * 1024)
 public class ResumePicUploadServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
@@ -32,8 +33,23 @@ public class ResumePicUploadServlet extends HttpServlet {
         response.setContentType("text/html;charset=UTF-8");
 
         Part part = request.getPart("headShot");
-        String fileName = part.getSubmittedFileName();
-        String newFileName = System.currentTimeMillis() + fileName.substring(fileName.lastIndexOf("."));
+        String fileName = part == null ? null : part.getSubmittedFileName();
+        if (part == null || fileName == null || fileName.trim().isEmpty() || part.getSize() == 0
+                || part.getSize() > 5 * 1024 * 1024) {
+            response.sendRedirect("applicant/resumeBasicInfoPicUpload.jsp?uploadError=invalid");
+            return;
+        }
+        int extensionStart = fileName.lastIndexOf('.');
+        if (extensionStart < 0) {
+            response.sendRedirect("applicant/resumeBasicInfoPicUpload.jsp?uploadError=invalid");
+            return;
+        }
+        String extension = fileName.substring(extensionStart).toLowerCase(Locale.ROOT);
+        if (!(".jpg".equals(extension) || ".jpeg".equals(extension) || ".png".equals(extension))) {
+            response.sendRedirect("applicant/resumeBasicInfoPicUpload.jsp?uploadError=invalid");
+            return;
+        }
+        String newFileName = System.currentTimeMillis() + extension;
 
         String filepath = getServletContext().getRealPath("/applicant/images");
         File f = new File(filepath);

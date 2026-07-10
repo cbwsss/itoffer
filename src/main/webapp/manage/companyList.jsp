@@ -8,6 +8,7 @@ List<Company> list = (List<Company>) request.getAttribute("list");
 if (list == null && pagination != null) {
     list = pagination.getPageData();
 }
+String message = (String) request.getAttribute("message");
 %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
@@ -24,6 +25,40 @@ function confirmDel(companyId) {
         return false;
     }
 }
+
+function selectedCompanyIds() {
+    var ids = [];
+    var boxes = document.querySelectorAll(".company-check:checked");
+    for (var i = 0; i < boxes.length; i++) {
+        ids.push(boxes[i].value);
+    }
+    return ids;
+}
+
+function modifySelected() {
+    var ids = selectedCompanyIds();
+    if (ids.length !== 1) {
+        alert("请先选择一条企业记录进行修改！");
+        return;
+    }
+    window.location = "CompanyServlet?type=updateSelect&companyId=" + ids[0];
+}
+
+function deleteSelected() {
+    var ids = selectedCompanyIds();
+    if (ids.length !== 1) {
+        alert("请先选择一条企业记录进行删除！");
+        return;
+    }
+    confirmDel(ids[0]);
+}
+
+function toggleCompanySelection(source) {
+    var boxes = document.querySelectorAll(".company-check");
+    for (var i = 0; i < boxes.length; i++) {
+        boxes[i].checked = source.checked;
+    }
+}
 </script>
 </head>
 <body>
@@ -34,17 +69,20 @@ function confirmDel(companyId) {
   </ul>
 </div>
 <div class="rightinfo">
+  <% if (message != null && !message.trim().isEmpty()) { %>
+  <div style="padding:10px 14px;margin-bottom:12px;background:#eef8e8;border:1px solid #b7d9a8;color:#3d6b2f;"><%=message%></div>
+  <% } %>
   <div class="tools">
     <ul class="toolbar">
       <li class="click"><span><img src="images/t01.png" /></span><a href="manage/companyAdd.html">添加</a></li>
-      <li class="click"><span><img src="images/t02.png" /></span><a href="#">修改</a></li>
-      <li><span><img src="images/t03.png" /></span><a href="#">删除</a></li>
+      <li class="click"><span><img src="images/t02.png" /></span><a href="javascript:modifySelected();">修改</a></li>
+      <li class="click"><span><img src="images/t03.png" /></span><a href="javascript:deleteSelected();">删除</a></li>
     </ul>
   </div>
   <table class="imgtable">
     <thead>
       <tr>
-        <th><input name="" type="checkbox" value="" checked="checked"/></th>
+        <th><input id="selectAllCompanies" type="checkbox" onclick="toggleCompanySelection(this)"/></th>
         <th>企业名称</th>
         <th>企业所在地</th>
         <th>企业规模</th>
@@ -61,7 +99,7 @@ function confirmDel(companyId) {
         for (Company c : list) {
     %>
       <tr height="50px">
-        <td><input name="" type="checkbox" value="" /></td>
+        <td><input class="company-check" type="checkbox" value="<%=c.getCompanyId() %>" /></td>
         <td><%=c.getCompanyName() %></td>
         <td><%=c.getCompanyArea() %></td>
         <td><%=c.getCompanySize() %></td>

@@ -93,6 +93,7 @@ function validate(){
         </li>
         <li>
           <input name="companyId" value="<%=company.getCompanyId() %>" type="hidden">
+          <input name="companyViewnum" value="<%=company.getCompanyViewnum() %>" type="hidden">
           <input name="type" value="update" type="hidden">
           <input name="" type="submit" class="btn" value="修改"/>
         </li>

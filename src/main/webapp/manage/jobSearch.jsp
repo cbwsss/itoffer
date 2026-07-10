@@ -18,12 +18,22 @@ String basePath = request.getScheme() + "://" + request.getServerName() + ":"
   <li>
     <div class="vocation">
       所属企业：
+      <c:choose>
+      <c:when test="${requestScope.scopedCompanyId > 0}">
+        <c:forEach items="${requestScope.companylist}" var="company">
+        <span style="display:inline-block;padding:7px 12px;background:#eef5f8;color:#526d7c;">${company.companyName}</span>
+        <input type="hidden" name="companyId" value="${company.companyId}"/>
+        </c:forEach>
+      </c:when>
+      <c:otherwise>
       <select class="select3" name="companyId">
         <option value="0">全部企业</option>
         <c:forEach items="${requestScope.companylist}" var="company">
         <option value="${company.companyId}">${company.companyName}</option>
         </c:forEach>
       </select>
+      </c:otherwise>
+      </c:choose>
     </div>
   </li>
   <li>

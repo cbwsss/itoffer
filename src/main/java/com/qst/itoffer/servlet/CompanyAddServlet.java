@@ -5,7 +5,8 @@ import com.qst.itoffer.dao.CompanyDAO;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.MultipartConfig;
@@ -31,9 +32,6 @@ public class CompanyAddServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
-        response.setContentType("text/html;charset=UTF-8");
-        PrintWriter out = response.getWriter();
-
         String companyName = request.getParameter("companyName");
         String companyArea = request.getParameter("companyArea");
         String companySize = request.getParameter("companySize");
@@ -45,25 +43,35 @@ public class CompanyAddServlet extends HttpServlet {
                 ? 0 : Integer.parseInt(request.getParameter("companySort"));
 
         Part part = request.getPart("companyPic");
-        String fileName = part.getSubmittedFileName();
-        String newFileName = System.currentTimeMillis() + fileName.substring(fileName.lastIndexOf("."));
+        String newFileName = null;
+        if (part != null && part.getSubmittedFileName() != null
+                && !part.getSubmittedFileName().trim().isEmpty()) {
+            String fileName = part.getSubmittedFileName();
+            int extensionIndex = fileName.lastIndexOf('.');
+            String extension = extensionIndex >= 0 ? fileName.substring(extensionIndex) : "";
+            newFileName = System.currentTimeMillis() + extension;
 
-        String filePath = getServletContext().getRealPath("/") + "upload/companyPic";
-        getServletContext().log("upload path: " + filePath);
-        File dir = new File(filePath);
-        if (!dir.exists()) {
-            dir.mkdirs();
+            String filePath = getServletContext().getRealPath("/") + "upload/companyPic";
+            File dir = new File(filePath);
+            if (!dir.exists() && !dir.mkdirs()) {
+                redirectWithMessage(response, "企业图片目录创建失败");
+                return;
+            }
+            part.write(filePath + "/" + newFileName);
         }
-        part.write(filePath + "/" + newFileName);
 
         Company company = new Company(companyName, companyArea, companySize, companyType,
                 companyBrief, companyState, companySort, 0, newFileName);
         CompanyDAO dao = new CompanyDAO();
-        dao.save(company);
+        if (dao.save(company)) {
+            redirectWithMessage(response, "企业信息添加成功");
+        } else {
+            redirectWithMessage(response, "企业信息添加失败，请检查数据库连接");
+        }
+    }
 
-        out.print("<script type='text/javascript'>");
-        out.print("alert('企业信息添加成功！');");
-        out.print("window.location='CompanyServlet?type=list';");
-        out.print("</script>");
+    private void redirectWithMessage(HttpServletResponse response, String message) throws IOException {
+        String encodedMessage = URLEncoder.encode(message, StandardCharsets.UTF_8);
+        response.sendRedirect("CompanyServlet?type=list&message=" + encodedMessage);
     }
 }

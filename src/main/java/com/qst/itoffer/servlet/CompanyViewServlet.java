@@ -31,6 +31,9 @@ public class CompanyViewServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         String type = request.getParameter("type");
         if ("select".equals(type)) {
+            response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+            response.setHeader("Pragma", "no-cache");
+            response.setDateHeader("Expires", 0);
             String companyID = request.getParameter("id");
 
             CompanyDAO dao = new CompanyDAO();
